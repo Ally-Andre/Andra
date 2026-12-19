@@ -1,0 +1,57 @@
+
+:root {
+    /* Andra brand colours */
+    --colour-violet: #302456;
+    --colour-lime: #C9F34B;
+    --colour-pink: #F3A9C7;
+    --colour-ivory: #F7F5EE;
+    --colour-periwinkle: #8C92E8;
+    --colour-dark: #201831;
+
+    /* Semantic colours */
+    --colour-background: var(--colour-ivory);
+    --colour-surface: #FFFFFF;
+    --colour-text: var(--colour-violet);
+    --colour-primary: var(--colour-lime);
+    --colour-andre: var(--colour-pink);
+    --colour-analytics: var(--colour-periwinkle);
+    --colour-muted: #746D85;
+    --colour-border: #E4E0EB;
+
+    /* Typography */
+    --font-heading: var(--font-space-grotesk), sans-serif;
+    --font-body: var(--font-inter), sans-serif;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Border radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-full: 9999px;
+
+    /* Layout */
+    --sidebar-width: 240px;
+    --mobile-nav-height: 72px;
+    --content-max-width: 1440px;
+
+    /* Animation */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+}
+
+[data-theme="dark"] {
+    --colour-background: #201831;
+    --colour-surface: #302456;
+    --colour-text: #F7F5EE;
+    --colour-muted: #BDB4D1;
+    --colour-border: #493C65;
+}
