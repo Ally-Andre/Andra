@@ -1,3 +1,10 @@
+@font-face{
+    font-family:"Andra";
+    src:url("/fonts/Andrafont-Regular.ttf") format("truetype");
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+}
 
 :root {
     /* Andra brand colours */
@@ -21,7 +28,8 @@
     /* Typography */
     --font-heading: var(--font-space-grotesk), sans-serif;
     --font-body: var(--font-inter), sans-serif;
-
+    --font-display:"Andra",var(--font-space-grotesk),sans-serif;
+    
     /* Spacing */
     --space-xs: 4px;
     --space-sm: 8px;
