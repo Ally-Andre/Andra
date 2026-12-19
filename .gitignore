@@ -1,9 +1,35 @@
-.venv/
-venv/
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.pyc
-node_modules/
-.next/
-dist/
-.env*
+.venv/
+venv/
+
+# Deployment
+.vercel/
+
+# Logs
+*.log
+
+# Operating system
 .DS_Store
+Thumbs.db
+
+# Private athlete data
+*.fit
+*.gpx
+*.tcx
+backend/privateData/
