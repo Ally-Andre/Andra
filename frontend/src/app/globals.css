@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
 :root {
   --background: #ffffff;
@@ -19,13 +20,25 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+body{
+    background:var(--colour-violet);
+    color:var(--colour-lime);
+    font-family:var(--font-body);
 }
 
 h1{
     font-family:var(--font-display);
+    font-size:clamp(28px,5vw,48px);
     font-weight:400;
+}
+
+h2{
+    font-family:var(--font-heading);
+    font-size:24px;
+    font-weight:600;
+}
+
+p{
+    font-family:var(--font-body);
+    color:var(--colour-ivory);
 }
