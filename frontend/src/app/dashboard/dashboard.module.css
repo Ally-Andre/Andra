@@ -1,0 +1,413 @@
+
+.dashboard{
+    min-height:100dvh;
+    padding:32px 20px;
+    background:var(--colour-ivory);
+    color:var(--colour-violet);
+}
+
+/* Page heading */
+
+.header{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:16px;
+    max-width:1280px;
+    margin:0 auto 40px;
+}
+
+.header h1{
+    font-family:var(--font-display);
+    font-size:clamp(36px,5vw,64px);
+    font-weight:400;
+    line-height:1.2;
+    margin:0 0 8px;
+}
+
+.dashboard p{
+    color:inherit;
+    font-size:14px;
+    line-height:1.7;
+}
+
+.syncStatus{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+/* Main layout */
+
+.dashboardGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:32px;
+    max-width:1280px;
+    margin:0 auto;
+}
+
+.card{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    min-width:0;
+    padding:24px 0;
+    background:transparent;
+    color:var(--colour-violet);
+}
+
+.cardHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.cardHeader h2{
+    font-family:var(--font-heading);
+    font-size:20px;
+    font-weight:600;
+    margin:0;
+}
+
+.card h3{
+    font-family:var(--font-heading);
+    font-size:24px;
+    font-weight:600;
+    margin:0;
+}
+
+/* Main workout */
+
+.workoutCard{
+    padding:28px;
+    background:var(--colour-violet);
+    color:var(--colour-ivory);
+    border-radius:32px 32px 90px 24px;
+}
+
+
+.workoutCard .cardHeader{
+    color:var(--colour-lime);
+}
+
+.workoutCard .workoutTitle{
+    font-family:var(--font-display);
+    font-size:clamp(28px,4vw,46px);
+    font-weight:400;
+}
+
+.metrics{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:end;
+    gap:12px;
+}
+
+.metrics>div{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+}
+
+.metrics span{
+    font-size:12px;
+    opacity:0.8;
+}
+
+.metrics strong{
+    font-family:var(--font-heading);
+    font-size:clamp(18px,2.5vw,28px);
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    line-height:1.1;
+}
+
+.workoutCard .metrics>div:first-child strong{
+    color:var(--colour-lime);
+    font-size:clamp(28px,4vw,48px);
+    letter-spacing:-0.05em;
+}
+
+.workoutDescription{
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,0.16);
+}
+
+/* Race countdown */
+
+.raceCard{
+    justify-content:center;
+}
+
+.raceCountdown{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+}
+
+.raceCountdown strong{
+    font-family:var(--font-heading);
+    font-size:clamp(64px,8vw,100px);
+    line-height:1;
+    letter-spacing:-0.07em;
+}
+
+.raceCountdown span{
+    font-size:14px;
+}
+
+.raceGoal{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding-top:16px;
+    border-top:1px solid rgba(48,36,86,0.15);
+}
+
+.raceGoal span{
+    font-size:13px;
+    color:var(--colour-muted);
+}
+
+.raceGoal strong{
+    font-size:28px;
+    font-variant-numeric:tabular-nums;
+}
+
+/* Weekly distance */
+
+.weeklyCard{
+    border-top:1px solid rgba(48,36,86,0.15);
+}
+
+.weeklyDistance{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+}
+
+.weeklyDistance strong{
+    font-family:var(--font-heading);
+    font-size:56px;
+    line-height:1;
+    letter-spacing:-0.05em;
+}
+
+.weeklyDistance span{
+    font-size:20px;
+}
+
+.progressTrack{
+    height:8px;
+    background:rgba(48,36,86,0.1);
+    border-radius:var(--radius-full);
+    overflow:hidden;
+}
+
+.progressFill{
+    height:100%;
+    background:var(--colour-violet);
+    border-radius:var(--radius-full);
+}
+
+.weeklyChart{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:12px;
+    margin-top:12px;
+}
+
+.chartColumn{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    font-size:11px;
+    color:var(--colour-muted);
+}
+
+.chartTrack{
+    display:flex;
+    align-items:flex-end;
+    width:100%;
+    max-width:40px;
+    height:100px;
+    background:transparent;
+    border-bottom:1px solid rgba(48,36,86,0.15);
+}
+
+.chartBar{
+    width:100%;
+    background:var(--colour-periwinkle);
+    border-radius:16px 16px 8px 8px;
+}
+
+.chartColumn:nth-child(6) .chartBar{
+    background:var(--colour-violet);
+}
+
+/* Andre's note */
+
+.andreCard{
+    align-self:center;
+    padding:32px;
+    background:var(--colour-pink);
+    border-radius:64px 24px 48px 24px;
+}
+
+.andreCard h3{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(30px,4vw,42px);
+    line-height:1.25;
+}
+
+.andreCard p{
+    font-size:15px;
+    line-height:1.8;
+}
+
+.exampleLabel{
+    font-size:12px;
+    opacity:0.7;
+}
+
+/* Race predictions */
+
+.predictionsCard{
+    border-top:1px solid rgba(48,36,86,0.15);
+}
+
+.predictionList{
+    display:flex;
+    flex-direction:column;
+}
+
+.predictionRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 0;
+    border-bottom:1px solid rgba(48,36,86,0.12);
+}
+
+.predictionRow span{
+    font-size:14px;
+}
+
+.predictionRow strong{
+    font-family:var(--font-heading);
+    font-size:24px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+.dashboard .predictionNote{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.dashboard .muted{
+    color:var(--colour-muted);
+}
+
+/* Recent activity */
+
+.activityCard{
+    border-top:1px solid rgba(48,36,86,0.15);
+}
+
+.activityCard .metrics{
+    padding-top:20px;
+}
+
+/* Tablet and desktop */
+
+@media(min-width:768px){
+    .dashboard{
+        padding:48px 32px;
+    }
+
+    .header{
+        flex-direction:row;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .dashboardGrid{
+        grid-template-columns:repeat(12,minmax(0,1fr));
+        gap:40px;
+    }
+
+    .workoutCard{
+        grid-column:span 8;
+        min-height:300px;
+        justify-content:space-between;
+    }
+
+    .raceCard{
+        grid-column:span 4;
+    }
+
+    .weeklyCard{
+        grid-column:span 7;
+    }
+
+    .andreCard{
+        grid-column:span 5;
+    }
+
+    .predictionsCard{
+        grid-column:span 7;
+    }
+
+    .activityCard{
+        grid-column:span 5;
+    }
+}
+
+/* Large desktop */
+
+@media(min-width:1200px){
+    .dashboard{
+        padding:56px;
+    }
+
+    .dashboardGrid{
+        gap:48px;
+    }
+
+    .workoutCard{
+        padding:40px;
+        border-bottom-right-radius:120px;
+    }
+
+    .andreCard{
+        padding:40px;
+    }
+}
+
+/* Small mobile */
+
+@media(max-width:400px){
+    .dashboard{
+        padding:24px 16px;
+    }
+
+    .workoutCard,
+    .andreCard{
+        padding:24px;
+    }
+
+    .metrics{
+        gap:8px;
+    }
+
+    .metrics strong{
+        font-size:18px;
+    }
+}
