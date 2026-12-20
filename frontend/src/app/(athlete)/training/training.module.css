@@ -1,0 +1,575 @@
+.training{
+    max-width:1200px;
+    margin:0 auto;
+    padding:32px;
+    padding-bottom:110px;
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+    color:var(--colour-violet);
+}
+
+/* Header */
+
+.header h1{
+    margin:0;
+    font-family:var(--font-display);
+    font-size:clamp(32px,5vw,48px);
+    font-weight:400;
+    color:var(--colour-violet);
+}
+
+.header p{
+    margin-top:10px;
+    font-size:14px;
+    color:var(--colour-muted);
+}
+
+/* Programme */
+
+.programme{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.programme p{
+    font-size:13px;
+    color:var(--colour-muted);
+}
+
+.programme h2{
+    margin-top:6px;
+    font-family:var(--font-heading);
+    font-size:24px;
+    font-weight:600;
+    color:var(--colour-violet);
+}
+
+.progressTrack{
+    width:100%;
+    height:8px;
+    border-radius:20px;
+    background:var(--colour-border);
+    overflow:hidden;
+}
+
+.progressFill{
+    height:100%;
+    border-radius:20px;
+    background:var(--colour-periwinkle);
+}
+
+.weeklyStats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+}
+
+.weeklyStats>div{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.weeklyStats strong{
+    font-family:var(--font-heading);
+    font-size:clamp(20px,3vw,28px);
+}
+
+.weeklyStats span{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+/* Week selector */
+
+.weekSelector{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:10px;
+}
+
+.dayButton{
+    min-width:0;
+    padding:14px 4px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    border:0;
+    border-radius:18px;
+    background:transparent;
+    color:var(--colour-violet);
+    cursor:pointer;
+    transition:background 0.2s,color 0.2s;
+}
+
+.dayButton:hover{
+    background:var(--colour-border);
+}
+
+.dayButton.active{
+    background:var(--colour-violet);
+    color:var(--colour-ivory);
+}
+
+.dayButton>span{
+    font-size:12px;
+}
+
+.dayButton strong{
+    font-size:14px;
+}
+
+.dayIndicator{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+}
+
+/* Training layout */
+
+.trainingGrid{
+    display:grid;
+    grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);
+    gap:32px;
+    align-items:start;
+}
+
+.schedule{
+    min-width:0;
+}
+
+.schedule h2{
+    margin-bottom:16px;
+    font-size:22px;
+    font-family:var(--font-heading);
+    font-weight:600;
+    color:var(--colour-violet);
+}
+
+.workoutRow{
+    width:100%;
+    display:grid;
+    grid-template-columns:32px 28px minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    padding:18px 10px;
+    border:0;
+    border-bottom:1px solid var(--colour-border);
+    background:transparent;
+    color:var(--colour-violet);
+    text-align:left;
+    cursor:pointer;
+}
+
+.workoutRow:hover{
+    background:rgba(48,36,86,0.04);
+}
+
+.selectedWorkout{
+    background:rgba(140,146,232,0.16);
+    border-radius:14px;
+    border-bottom-color:transparent;
+}
+
+.dayLabel{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.workoutInfo{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.workoutInfo strong{
+    font-size:15px;
+}
+
+.workoutInfo span{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.distance{
+    font-size:14px;
+    white-space:nowrap;
+}
+
+/* Selected session */
+
+.sessionColumn{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+}
+
+.session{
+    min-width:0;
+    padding:28px;
+    background:var(--colour-violet);
+    color:var(--colour-ivory);
+    border-radius:32px 32px 80px 24px;
+}
+
+.sessionHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    color:var(--colour-lime);
+}
+
+.sessionHeader span{
+    font-size:15px;
+}
+
+.session h2{
+    margin:20px 0 24px;
+    font-family:var(--font-display);
+    font-size:clamp(28px,4vw,40px);
+    font-weight:400;
+    color:var(--colour-ivory);
+}
+
+.sessionMetrics{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    padding-bottom:24px;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+}
+
+.sessionMetrics>div{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.sessionMetrics strong{
+    font-size:clamp(18px,3vw,26px);
+    color:var(--colour-lime);
+}
+
+.sessionMetrics span{
+    font-size:12px;
+    opacity:0.75;
+}
+
+/* Workout breakdown */
+
+.workoutSteps{
+    margin-top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.workoutSteps h3{
+    font-size:16px;
+    font-weight:600;
+}
+
+.step{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+}
+
+.stepNumber{
+    width:28px;
+    height:28px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,0.1);
+    border-radius:50%;
+    font-size:12px;
+    color:var(--colour-lime);
+}
+
+.stepContent{
+    flex:1;
+    min-width:0;
+}
+
+.stepHeading{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    column-gap:12px;
+    row-gap:4px;
+    font-size:14px;
+}
+
+.stepHeading strong:last-child{
+    color:var(--colour-lime);
+}
+
+.stepContent p{
+    margin-top:5px;
+    font-size:12px;
+    line-height:1.5;
+    opacity:0.8;
+}
+
+.restMessage{
+    font-size:14px;
+    line-height:1.7;
+}
+
+/* Performance results */
+
+.results{
+    min-width:0;
+    --result-hit:#326C50;
+    --result-faster:#6855AA;
+    --result-slower:#A94B42;
+}
+
+.results h2{
+    margin:0 0 8px;
+    font-family:var(--font-display);
+    font-size:32px;
+    font-weight:400;
+    color:var(--colour-violet);
+}
+
+.subtitle{
+    font-size:13px;
+    color:var(--colour-muted);
+}
+
+.resultSummary{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:24px 0 32px;
+}
+
+.resultSummary>div{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.resultSummary strong{
+    font-family:var(--font-heading);
+    font-size:36px;
+    line-height:1;
+}
+
+.resultSummary span{
+    font-size:12px;
+    line-height:1.4;
+}
+
+.hit{
+    color:var(--result-hit);
+}
+
+.faster{
+    color:var(--result-faster);
+}
+
+.slower{
+    color:var(--result-slower);
+}
+
+.results h3{
+    font-family:var(--font-heading);
+    font-size:15px;
+    font-weight:600;
+}
+
+/* Interval comparison graph */
+
+.graph{
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.graphDirection{
+    display:flex;
+    justify-content:space-between;
+    margin-left:24px;
+    margin-right:108px;
+    font-size:10px;
+    color:var(--colour-muted);
+}
+
+.graphRow{
+    display:grid;
+    grid-template-columns:16px minmax(0,1fr) 40px 52px;
+    align-items:center;
+    gap:8px;
+}
+
+.intervalNumber{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.graphTrack{
+    position:relative;
+    height:10px;
+    border-radius:20px;
+    background:rgba(48,36,86,0.07);
+}
+
+.targetZone{
+    position:absolute;
+    top:50%;
+    height:20px;
+    transform:translateY(-50%);
+    border-radius:8px;
+    background:rgba(50,108,80,0.20);
+}
+
+.paceDot{
+    position:absolute;
+    top:50%;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:currentColor;
+    transition:left 0.3s ease;
+}
+
+.actualPace{
+    font-family:var(--font-heading);
+    font-size:13px;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+}
+
+.status{
+    padding:4px;
+    border-radius:12px;
+    text-align:center;
+    font-size:10px;
+    font-weight:600;
+}
+
+.status.hit{
+    background:rgba(50,108,80,0.12);
+}
+
+.status.faster{
+    background:rgba(104,85,170,0.12);
+}
+
+.status.slower{
+    background:rgba(169,75,66,0.12);
+}
+
+.graphLegend{
+    margin-top:20px;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--colour-muted);
+}
+
+/* Andre's analysis */
+
+.analysis{
+    margin-top:24px;
+    padding:22px;
+    background:var(--colour-pink);
+    color:var(--colour-violet);
+    border-radius:24px 16px 44px 16px;
+}
+
+.analysisHeader{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.analysis p{
+    font-size:14px;
+    line-height:1.7;
+}
+
+.analysis small{
+    display:block;
+    margin-top:14px;
+    font-size:11px;
+    opacity:0.75;
+}
+
+/* Accessibility */
+
+.dayButton:focus-visible,
+.workoutRow:focus-visible{
+    outline:2px solid var(--colour-periwinkle);
+    outline-offset:3px;
+}
+
+/* Tablet */
+
+@media(max-width:1000px){
+    .trainingGrid{
+        grid-template-columns:1fr;
+    }
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+    .training{
+        padding:24px 20px 120px;
+        gap:24px;
+    }
+
+    .weekSelector{
+        gap:4px;
+    }
+
+    .dayButton{
+        padding:12px 2px;
+        border-radius:14px;
+    }
+
+    .weeklyStats{
+        gap:10px;
+    }
+
+    .trainingGrid{
+        gap:24px;
+    }
+
+    .workoutRow{
+        gap:10px;
+    }
+
+    .session{
+        padding:24px;
+        border-radius:28px 28px 64px 20px;
+    }
+
+    .sessionColumn{
+        gap:28px;
+    }
+
+    .results h2{
+        font-size:30px;
+    }
+
+    .analysis{
+        padding:20px;
+    }
+}

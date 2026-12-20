@@ -1,0 +1,593 @@
+.progress{
+    max-width:1200px;
+    margin:0 auto;
+    padding:32px;
+    padding-bottom:120px;
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+    color:var(--colour-violet);
+}
+
+/* Header */
+
+.header h1{
+    margin:0;
+    font-family:var(--font-display);
+    font-size:clamp(32px,5vw,48px);
+    font-weight:400;
+    color:var(--colour-violet);
+}
+
+.header p{
+    margin-top:10px;
+    font-size:14px;
+    color:var(--colour-muted);
+}
+
+/* Period selector */
+
+.periodSelector{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.periodButton{
+    padding:10px 20px;
+    border:0;
+    border-radius:24px;
+    background:rgba(48,36,86,0.06);
+    color:var(--colour-violet);
+    font-family:var(--font-body);
+    font-size:13px;
+    cursor:pointer;
+    transition:background 0.2s,color 0.2s;
+}
+
+.periodButton:hover{
+    background:rgba(48,36,86,0.12);
+}
+
+.periodButton.activePeriod{
+    background:var(--colour-violet);
+    color:var(--colour-ivory);
+}
+
+/* Running summary */
+
+.summary{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:24px;
+    padding-bottom:28px;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.summary>div{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.summary strong{
+    font-family:var(--font-heading);
+    font-size:clamp(32px,5vw,48px);
+    font-weight:600;
+    line-height:1.2;
+}
+
+.summary small{
+    font-size:18px;
+    font-weight:400;
+}
+
+.summary span{
+    font-size:13px;
+    color:var(--colour-muted);
+}
+
+/* Graph layout */
+
+.graphGrid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:40px;
+}
+
+.graphSection{
+    min-width:0;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.sectionHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+}
+
+.sectionHeader h2,
+.related h2{
+    margin:0;
+    font-family:var(--font-heading);
+    font-size:22px;
+    font-weight:600;
+    color:var(--colour-violet);
+}
+
+.selectedMetric{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+    margin:24px 0;
+}
+
+.selectedMetric strong{
+    font-family:var(--font-heading);
+    font-size:40px;
+    font-weight:600;
+    line-height:1.2;
+}
+
+.selectedMetric small{
+    font-size:18px;
+    font-weight:400;
+}
+
+.selectedMetric span{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.selectedMetric .improvement{
+    color:#326C50;
+    font-weight:500;
+}
+
+/* Weekly mileage graph */
+
+.mileageGraph{
+    display:flex;
+    gap:12px;
+    height:180px;
+    padding-top:6px;
+}
+
+.mileageAxis{
+    width:24px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding-bottom:32px;
+    color:var(--colour-muted);
+    font-size:10px;
+    text-align:right;
+}
+
+.barGraph{
+    position:relative;
+    flex:1;
+    min-width:0;
+    display:flex;
+    justify-content:space-around;
+    gap:8px;
+}
+
+.gridLines{
+    position:absolute;
+    inset:0 0 32px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    pointer-events:none;
+}
+
+.gridLines span{
+    width:100%;
+    height:1px;
+    background:var(--colour-border);
+}
+
+.barColumn{
+    position:relative;
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    align-items:center;
+    padding:0;
+    background:transparent;
+    border:0;
+    cursor:pointer;
+    color:var(--colour-violet);
+}
+
+.barTrack{
+    width:100%;
+    flex:1;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.bar{
+    width:75%;
+    max-width:48px;
+    border-radius:12px 12px 4px 4px;
+    background:var(--colour-periwinkle);
+    transition:height 0.3s,background 0.2s;
+}
+
+.barColumn:hover .bar{
+    background:var(--colour-violet);
+}
+
+.bar.activeBar{
+    background:var(--colour-violet);
+}
+
+.barLabel{
+    height:32px;
+    padding-top:10px;
+    font-size:10px;
+    line-height:1.2;
+    text-align:center;
+    color:var(--colour-muted);
+}
+
+/* Aerobic pace graph */
+
+.aerobicGraph{
+    display:block;
+    width:100%;
+    height:180px;
+}
+
+.axisLabel{
+    font-family:var(--font-body);
+    font-size:10px;
+    fill:var(--colour-muted);
+}
+
+.description{
+    margin-top:16px;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--colour-muted);
+}
+
+/* Consistency and personal bests */
+
+.developmentGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);
+    align-items:center;
+    gap:40px;
+}
+
+/* Training consistency */
+
+.consistency{
+    padding:28px;
+    background:var(--colour-violet);
+    color:var(--colour-ivory);
+    border-radius:32px 32px 80px 24px;
+}
+
+.consistencyHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    color:var(--colour-lime);
+}
+
+.consistencyHeader h2{
+    margin:0;
+    font-family:var(--font-display);
+    font-size:30px;
+    font-weight:400;
+    color:var(--colour-lime);
+}
+
+.consistencyValue{
+    margin-top:18px;
+    font-family:var(--font-heading);
+    font-size:64px;
+    font-weight:600;
+    line-height:1.2;
+}
+
+.consistency p{
+    margin-top:8px;
+    font-size:14px;
+    opacity:0.8;
+}
+
+.consistencyTrack{
+    height:9px;
+    margin-top:24px;
+    border-radius:20px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.16);
+}
+
+.consistencyFill{
+    height:100%;
+    border-radius:20px;
+    background:var(--colour-lime);
+}
+
+.consistencyDetails{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:18px;
+    font-size:12px;
+}
+
+.consistencyDetails span{
+    opacity:0.7;
+}
+
+/* Personal bests */
+
+.personalBests{
+    min-width:0;
+}
+
+.personalBests .sectionHeader{
+    margin-bottom:12px;
+}
+
+.bestRow{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:18px 0;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.bestRow>div{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.bestRow>div strong{
+    font-size:15px;
+}
+
+.bestRow span{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+.bestTime{
+    font-family:var(--font-heading);
+    font-size:26px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+}
+
+/* Bottom layout */
+
+.bottomGrid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+    gap:40px;
+}
+
+/* Andre's insight */
+
+.analysis{
+    padding:28px;
+    background:var(--colour-pink);
+    color:var(--colour-violet);
+    border-radius:48px 24px 32px 20px;
+}
+
+.analysisHeader{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.analysisHeader h2{
+    margin:0;
+    font-family:var(--font-heading);
+    font-size:18px;
+    font-weight:600;
+    color:var(--colour-violet);
+}
+
+.analysis h3{
+    margin:20px 0;
+    font-family:var(--font-display);
+    font-size:28px;
+    font-weight:400;
+    line-height:1.3;
+}
+
+.analysis p{
+    font-size:14px;
+    line-height:1.8;
+    color:var(--colour-violet);
+}
+
+.analysis small{
+    display:block;
+    margin-top:20px;
+    font-size:11px;
+    opacity:0.75;
+}
+
+/* Related pages */
+
+.related{
+    min-width:0;
+}
+
+.related h2{
+    margin-bottom:16px;
+}
+
+.relatedLink{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:20px 4px;
+    border-bottom:1px solid var(--colour-border);
+    color:var(--colour-violet);
+    text-decoration:none;
+}
+
+.relatedLink>div{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.relatedLink strong{
+    font-size:15px;
+    font-weight:600;
+}
+
+.relatedLink span{
+    font-size:12px;
+    color:var(--colour-muted);
+}
+
+a.relatedLink:hover{
+    background:rgba(140,146,232,0.12);
+    border-radius:12px;
+}
+
+.arrow{
+    margin-left:auto;
+    font-size:22px!important;
+}
+
+/* Accessibility */
+
+.periodButton:focus-visible,
+.barColumn:focus-visible,
+.relatedLink:focus-visible{
+    outline:2px solid var(--colour-periwinkle);
+    outline-offset:3px;
+}
+
+/* Tablet */
+
+@media(max-width:1000px){
+    .graphGrid,
+    .developmentGrid,
+    .bottomGrid{
+        grid-template-columns:1fr;
+        gap:32px;
+    }
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+    .progress{
+        padding:24px 20px 120px;
+        gap:24px;
+    }
+
+    .summary{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:20px;
+    }
+
+    .summary>div:first-child{
+        grid-column:1/-1;
+    }
+
+    .summary>div:first-child strong{
+        font-size:44px;
+    }
+
+    .summary strong{
+        font-size:30px;
+    }
+
+    .summary span{
+        font-size:12px;
+    }
+
+    .graphGrid,
+    .developmentGrid,
+    .bottomGrid{
+        gap:24px;
+    }
+
+    .selectedMetric strong{
+        font-size:36px;
+    }
+
+    .barGraph{
+        gap:4px;
+    }
+
+    .barLabel{
+        font-size:9px;
+    }
+
+    .bar{
+        border-radius:8px 8px 3px 3px;
+    }
+
+    .consistency{
+        padding:24px;
+        border-radius:28px 28px 64px 20px;
+    }
+
+    .consistencyValue{
+        font-size:56px;
+    }
+
+    .bestTime{
+        font-size:24px;
+    }
+
+    .analysis{
+        padding:24px;
+        border-radius:36px 20px 28px 16px;
+    }
+
+    .analysis h3{
+        font-size:26px;
+    }
+
+    .relatedLink{
+        width:100%;
+        box-sizing:border-box;
+    }
+
+    .relatedLink>div{
+        flex:1;
+        min-width:0;
+    }
+
+    .relatedLink .arrow{
+        margin-left:auto;
+        flex-shrink:0;
+    }
+
+    .relatedLink>div span{
+        color:var(--colour-muted);
+    }
+}
