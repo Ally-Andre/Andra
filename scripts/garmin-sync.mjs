@@ -17,6 +17,14 @@ const password=process.env.ANDRA_LOGIN_PASSWORD;
 
 const commit=process.argv.includes("--commit");
 
+const limitArgument=process.argv.find(
+    argument=>argument.startsWith("--limit=")
+);
+
+const activityLimit=limitArgument
+    ?Number(limitArgument.split("=")[1])
+    :5;
+
 
 // Validate environment
 
@@ -33,6 +41,16 @@ function validateEnvironment(){
         if(!value){
             throw new Error(`${name} is missing.`);
         }
+    }
+
+    if(
+        !Number.isInteger(activityLimit) ||
+        activityLimit<1 ||
+        activityLimit>100
+    ){
+        throw new Error(
+            "Activity limit must be between 1 and 100."
+        );
     }
 }
 
@@ -54,7 +72,7 @@ function createSupabaseClient(){
 }
 
 
-// Authenticate Andra athlete
+// Authenticate athlete
 
 async function authenticateAthlete(supabase){
     console.log("Authenticating Andra athlete...");
@@ -71,10 +89,12 @@ async function authenticateAthlete(supabase){
     }
 
     if(!data.user || !data.session){
-        throw new Error("Invalid authenticated session.");
+        throw new Error("Invalid Supabase session.");
     }
 
     console.log("Supabase authentication successful.");
+
+    return data.user;
 }
 
 
@@ -141,27 +161,106 @@ async function garminGet(path,token){
 }
 
 
-// Retrieve latest running activity
+// Retrieve running activity history
 
-async function getLatestActivity(token){
-    const activities=await garminGet(
-        "/activitylist-service/activities/search/activities?start=0&limit=5&activityType=running",
-        token
+async function getActivities(token,limit){
+    const activities=new Map();
+
+    const pageSize=5;
+
+    let start=0;
+
+    console.log("\nRetrieving Garmin running history...");
+
+    while(activities.size<limit){
+        const remaining=limit-activities.size;
+
+        const requestLimit=Math.min(
+            pageSize,
+            remaining
+        );
+
+        const page=await garminGet(
+            `/activitylist-service/activities/search/activities?start=${start}&limit=${requestLimit}&activityType=running`,
+            token
+        );
+
+        if(page===null){
+            break;
+        }
+
+        if(!Array.isArray(page)){
+            throw new Error("Unexpected activity response.");
+        }
+
+        if(page.length===0){
+            break;
+        }
+
+        const previousCount=activities.size;
+
+        for(const activity of page){
+            const activityId=String(activity.activityId);
+
+            if(!/^[1-9]\d*$/.test(activityId)){
+                continue;
+            }
+
+            activities.set(activityId,activity);
+        }
+
+        console.log(
+            `Retrieved ${activities.size} activities.`
+        );
+
+        if(activities.size===previousCount){
+            console.log("No additional activities returned.");
+
+            break;
+        }
+
+        start+=page.length;
+
+        if(page.length<requestLimit){
+            break;
+        }
+    }
+
+    return [...activities.values()].slice(0,limit);
+}
+
+
+// Retrieve previously imported activity IDs
+
+async function getExistingActivities(
+    supabase,
+    userId,
+    activities
+){
+    if(activities.length===0){
+        return new Set();
+    }
+
+    const activityIds=activities.map(
+        activity=>String(activity.activityId)
     );
 
-    if(!Array.isArray(activities) || activities.length===0){
-        throw new Error("No running activities found.");
+    const {data,error}=await supabase
+        .from("activities")
+        .select("source_activity_id")
+        .eq("user_id",userId)
+        .eq("source","garmin")
+        .in("source_activity_id",activityIds);
+
+    if(error){
+        throw new Error(
+            `Existing activity lookup failed: ${error.message}`
+        );
     }
 
-    const activity=activities[0];
-
-    if(!/^[1-9]\d*$/.test(String(activity.activityId))){
-        throw new Error("Invalid Garmin activity ID.");
-    }
-
-    console.log("\nLatest activity retrieved.");
-
-    return activity;
+    return new Set(
+        data.map(activity=>activity.source_activity_id)
+    );
 }
 
 
@@ -212,7 +311,7 @@ async function downloadActivityFile(activityId,token){
 }
 
 
-// Identify FIT files
+// Identify FIT file
 
 function isFitFile(data){
     return (
@@ -258,7 +357,7 @@ function extractFitFile(data){
 }
 
 
-// Decode original FIT file
+// Decode FIT file
 
 function decodeFitFile(data){
     const fitData=extractFitFile(data);
@@ -281,8 +380,6 @@ function decodeFitFile(data){
         );
     }
 
-    console.log("FIT file decoded successfully.");
-
     return messages;
 }
 
@@ -290,7 +387,7 @@ function decodeFitFile(data){
 // Validate normalised records
 
 function validateNormalisedActivity(normalised){
-    const {activity,laps,samples}=normalised;
+    const {activity,samples}=normalised;
 
     if(
         activity.distance_m===null ||
@@ -317,22 +414,12 @@ function validateNormalisedActivity(normalised){
 
         previousTimestamp=sample.elapsed_milliseconds;
     }
-
-    console.log("Activity validation passed.");
-
-    console.table({
-        activities:1,
-        laps:laps.length,
-        samples:samples.length,
-    });
 }
 
 
-// Import activity into Supabase
+// Import activity
 
 async function importActivity(supabase,normalised){
-    console.log("\nImporting activity into Supabase...");
-
     const {data,error}=await supabase.rpc(
         "import_garmin_activity",
         {
@@ -348,71 +435,107 @@ async function importActivity(supabase,normalised){
         );
     }
 
-    if(!data?.activity_id){
+    if(
+        !data?.activity_id ||
+        !["imported","already_imported"].includes(data.status)
+    ){
         throw new Error("Invalid database import result.");
     }
 
-    console.log("\nImport result:");
-
-    console.table(data);
-
-    if(data.status==="already_imported"){
-        console.log("Activity already exists. Duplicate skipped.");
-    }
-    else if(data.status==="imported"){
-        console.log("Activity imported successfully!");
+    if(data.status==="imported"){
+        if(
+            data.laps_imported!==normalised.laps.length ||
+            data.samples_imported!==normalised.samples.length
+        ){
+            throw new Error("Imported record count mismatch.");
+        }
     }
 
     return data;
 }
 
 
-// Verify database records
+// Process individual activity
 
-async function verifyImportedActivity(supabase,activityId){
-    console.log("\nVerifying imported records...");
+async function processActivity(supabase,activity,token){
+    const data=await downloadActivityFile(
+        activity.activityId,
+        token
+    );
+
+    const messages=decodeFitFile(data);
+
+    const normalised=normaliseActivity(
+        activity,
+        messages
+    );
+
+    validateNormalisedActivity(normalised);
+
+    console.log(
+        `Distance: ${(normalised.activity.distance_m/1000).toFixed(2)} km`
+    );
+
+    console.log(
+        `Laps: ${normalised.laps.length}`
+    );
+
+    console.log(
+        `Samples: ${normalised.samples.length}`
+    );
+
+    if(!commit){
+        return {
+            status:"prepared",
+            laps_imported:0,
+            samples_imported:0,
+            laps_prepared:normalised.laps.length,
+            samples_prepared:normalised.samples.length,
+        };
+    }
+
+    return importActivity(
+        supabase,
+        normalised
+    );
+}
+
+
+// Display database totals
+
+async function displayDatabaseTotals(supabase,userId){
+    const tables=[
+        "activities",
+        "activity_laps",
+        "activity_samples",
+    ];
 
     const results=[];
 
-    const tables=[
-        {
-            name:"activities",
-            column:"id",
-        },
-        {
-            name:"activity_laps",
-            column:"activity_id",
-        },
-        {
-            name:"activity_samples",
-            column:"activity_id",
-        },
-    ];
-
     for(const table of tables){
         const {count,error}=await supabase
-            .from(table.name)
+            .from(table)
             .select("*",{
                 count:"exact",
                 head:true,
             })
-            .eq(table.column,activityId);
+            .eq("user_id",userId);
 
         if(error){
             throw new Error(
-                `Verification failed: ${error.message}`
+                `Database verification failed: ${error.message}`
             );
         }
 
         results.push({
-            table:table.name,
+            table,
             records:count,
         });
     }
 
-    console.table(results);
+    console.log("\nTotal athlete database records:");
 
-    return results;
+    console.table(results);
 }
 
 
@@ -422,82 +545,154 @@ async function main(){
     validateEnvironment();
 
     console.log("Andra Garmin synchronisation");
+
     console.log(
         commit?"Mode: DATABASE IMPORT":"Mode: DRY RUN"
     );
 
+    console.log(`Activity limit: ${activityLimit}\n`);
+
     const supabase=createSupabaseClient();
 
-    await authenticateAthlete(supabase);
+    const user=await authenticateAthlete(supabase);
 
     try{
         const token=await getGarminAccessToken();
 
-        const activity=await getLatestActivity(token);
-
-        console.log("\nDownloading original activity...");
-
-        const activityFile=await downloadActivityFile(
-            activity.activityId,
-            token
+        const activities=await getActivities(
+            token,
+            activityLimit
         );
 
-        const messages=decodeFitFile(activityFile);
-
-        const normalised=normaliseActivity(
-            activity,
-            messages
+        console.log(
+            `\nFound ${activities.length} running activities.`
         );
 
-        console.log("\nActivity normalised successfully.");
+        const existing=await getExistingActivities(
+            supabase,
+            user.id,
+            activities
+        );
 
-        validateNormalisedActivity(normalised);
+        const stats={
+            retrieved:activities.length,
+            prepared:0,
+            imported:0,
+            skipped:0,
+            failed:0,
+            not_processed:0,
+            laps_prepared:0,
+            samples_prepared:0,
+            laps_imported:0,
+            samples_imported:0,
+        };
+
+        for(const [index,activity] of activities.entries()){
+            const activityId=String(activity.activityId);
+
+            console.log(
+                `\nActivity ${index+1}/${activities.length}`
+            );
+
+            console.log(
+                activity.activityName??"Running activity"
+            );
 
 
-        // Dry run by default
+            // Skip existing activities before download
 
-        if(!commit){
-            console.log("\nDry run completed successfully.");
+            if(existing.has(activityId)){
+                console.log(
+                    "Already imported. Skipping FIT download."
+                );
 
-            console.log("No database records were modified.");
+                stats.skipped++;
 
-            console.log("Run with --commit to import.");
+                continue;
+            }
 
-            return;
+
+            // Process new activity
+
+            try{
+                const result=await processActivity(
+                    supabase,
+                    activity,
+                    token
+                );
+
+                if(result.status==="imported"){
+                    stats.imported++;
+
+                    stats.laps_imported+=result.laps_imported;
+
+                    stats.samples_imported+=result.samples_imported;
+
+                    console.log("Import successful.");
+
+                }else if(result.status==="already_imported"){
+                    stats.skipped++;
+
+                    console.log("Duplicate activity skipped.");
+
+                }else if(result.status==="prepared"){
+                    stats.prepared++;
+
+                    stats.laps_prepared+=result.laps_prepared;
+
+                    stats.samples_prepared+=result.samples_prepared;
+
+                    console.log("Activity prepared for import.");
+                }
+
+            }catch(error){
+                stats.failed++;
+
+                console.error(
+                    `Activity failed: ${error.message}`
+                );
+
+                if(/HTTP 429|HTTP 401|HTTP 403/.test(error.message)){
+                    console.error(
+                        "Garmin access restricted. Stopping synchronisation."
+                    );
+
+                    stats.not_processed=activities.length-index-1;
+
+                    break;
+                }
+            }
         }
 
 
-        // Perform atomic database import
+        // Display synchronisation results
 
-        const result=await importActivity(
-            supabase,
-            normalised
-        );
+        console.log("\nSynchronisation summary:");
 
-        const verification=await verifyImportedActivity(
-            supabase,
-            result.activity_id
-        );
+        console.table(stats);
 
-        const counts=Object.fromEntries(
-            verification.map(
-                row=>[row.table,row.records]
-            )
-        );
-
-        if(
-            counts.activities!==1 ||
-            counts.activity_laps!==normalised.laps.length ||
-            counts.activity_samples!==normalised.samples.length
-        ){
-            throw new Error(
-                "Stored record counts do not match the latest Garmin data."
+        if(commit){
+            await displayDatabaseTotals(
+                supabase,
+                user.id
             );
         }
+        else{
+            console.log("\nNo database records were modified.");
+        }
 
-        console.log("\nGarmin synchronisation complete!");
-    }
-    finally{
+        if(stats.failed>0){
+            process.exitCode=1;
+
+            console.log(
+                "\nSynchronisation completed with errors."
+            );
+        }
+        else{
+            console.log("\nGarmin synchronisation complete!");
+        }
+
+    }finally{
         await supabase.auth.signOut({
             scope:"local",
         });

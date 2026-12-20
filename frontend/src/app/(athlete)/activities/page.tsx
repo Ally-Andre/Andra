@@ -1,184 +1,142 @@
-"use client";
-
-import{ useState } from "react";
-import Link from "next/link";
-import AndraIcon from "@/components/icons/AndraIcon";
-import{
-    activities,
-    filters,
-    formatTime,
-    getMetrics,
-} from "./data";
-import type{ ActivityFilter } from "./data";
+import{ redirect } from "next/navigation";
+import{ createClient } from "@/lib/supabase/server";
+import ActivitiesClient from "./ActivitiesClient";
 import styles from "./activities.module.css";
 
-export default function Activities(){
-    const [filter,setFilter]=useState<ActivityFilter>("All");
 
-    const filteredActivities=activities.filter(
-        activity=>filter==="All"||activity.type===filter
+// Calculate the start of the current week
+
+function getWeekStart(){
+    // South African local time (UTC+2)
+
+    const offset=2*60*60*1000;
+
+    const localDate=new Date(Date.now()+offset);
+
+    const day=localDate.getUTCDay();
+
+    const daysSinceMonday=(day+6)%7;
+
+    localDate.setUTCDate(
+        localDate.getUTCDate()-daysSinceMonday
     );
 
-    const weeklyDistance=activities.reduce(
-        (total,activity)=>total+getMetrics(activity).distance,0
+    localDate.setUTCHours(0,0,0,0);
+
+    return new Date(
+        localDate.getTime()-offset
+    ).toISOString();
+}
+
+
+// Activities page
+
+export default async function Activities(){
+    const supabase=await createClient();
+
+
+    // Verify authenticated athlete
+
+    const {
+        data:{user},
+        error:authError,
+    }=await supabase.auth.getUser();
+
+    if(authError || !user){
+        redirect("/auth/login");
+    }
+
+
+    // Retrieve activity history and weekly statistics
+
+    const weekStart=getWeekStart();
+
+    const [
+        historyResult,
+        weeklyResult,
+    ]=await Promise.all([
+
+        supabase
+            .from("activities")
+            .select(`
+                id,
+                name,
+                source,
+                sport,
+                started_at,
+                distance_m,
+                timer_time_seconds,
+                average_speed_mps
+            `)
+            .eq("user_id",user.id)
+            .eq("sport","running")
+            .order("started_at",{
+                ascending:false,
+            })
+            .limit(100),
+
+        supabase
+            .from("activities")
+            .select(`
+                distance_m,
+                timer_time_seconds
+            `)
+            .eq("user_id",user.id)
+            .eq("sport","running")
+            .gte("started_at",weekStart)
+            .lte("started_at",new Date().toISOString()),
+
+    ]);
+
+
+    // Handle database errors
+
+    if(historyResult.error || weeklyResult.error){
+        console.error(
+            "Activity retrieval failed:",
+            historyResult.error?.message??
+            weeklyResult.error?.message
+        );
+
+        return (
+            <div className={styles.activities}>
+                <header className={styles.header}>
+                    <h1>Every step counts.</h1>
+                    <p>Unable to load your activities.</p>
+                </header>
+
+                <p className={styles.empty}>
+                    Something went wrong while retrieving your
+                    running history. Please try refreshing the page.
+                </p>
+            </div>
+        );
+    }
+
+
+    // Calculate actual weekly statistics
+
+    const weeklyActivities=weeklyResult.data??[];
+
+    const weeklyDistance=weeklyActivities.reduce(
+        (total,activity)=>total+(activity.distance_m??0),
+        0
+    )/1000;
+
+    const weeklyDuration=weeklyActivities.reduce(
+        (total,activity)=>total+(activity.timer_time_seconds??0),
+        0
     );
 
-    const weeklyDuration=activities.reduce(
-        (total,activity)=>total+getMetrics(activity).duration,0
-    );
+
+    // Render interactive activity history
 
     return (
-        <div className={styles.activities}>
-
-            <header className={styles.header}>
-                <h1>Every step counts.</h1>
-                <p>Your activities · Example data</p>
-            </header>
-
-            {/* Weekly summary */}
-
-            <section className={styles.weeklySummary}>
-
-                <div className={styles.mainStat}>
-                    <strong>
-                        {weeklyDistance.toFixed(1)}
-                        <span> km</span>
-                    </strong>
-
-                    <p>Distance this week</p>
-                </div>
-
-                <div className={styles.secondaryStat}>
-                    <strong>{activities.length}</strong>
-                    <p>Completed runs</p>
-                </div>
-
-                <div className={styles.secondaryStat}>
-                    <strong>{formatTime(weeklyDuration)}</strong>
-                    <p>Total running time</p>
-                </div>
-
-                <AndraIcon
-                    name="progress"
-                    size={46}
-                    className={styles.summaryIcon}
-                />
-
-            </section>
-
-            {/* Activity history */}
-
-            <section className={styles.history}>
-
-                <div className={styles.sectionHeader}>
-                    <h2>Recent runs</h2>
-
-                    <span>
-                        {filteredActivities.length} activities
-                    </span>
-                </div>
-
-                <div
-                    className={styles.filters}
-                    role="group"
-                    aria-label="Filter activities"
-                >
-                    {filters.map(item=>(
-                        <button
-                            key={item}
-                            type="button"
-                            aria-pressed={filter===item}
-                            className={`${styles.filter} ${
-                                filter===item
-                                    ?styles.activeFilter
-                                    :""
-                            }`}
-                            onClick={()=>setFilter(item)}
-                        >
-                            {item}
-                        </button>
-                    ))}
-                </div>
-
-                <div className={styles.activityList}>
-
-                    {filteredActivities.map(activity=>{
-                        const metrics=getMetrics(activity);
-
-                        return (
-                            <Link
-                                key={activity.id}
-                                href={`/activities/${activity.id}`}
-                                className={styles.activityRow}
-                            >
-                                <div className={styles.activityIcon}>
-                                    <AndraIcon
-                                        name="running"
-                                        size={32}
-                                    />
-                                </div>
-
-                                <div className={styles.activityInfo}>
-                                    <strong>{activity.name}</strong>
-
-                                    <span>
-                                        {activity.date}
-                                        {" · "}
-                                        {activity.type}
-                                    </span>
-                                </div>
-
-                                <div className={styles.activityMetric}>
-                                    <strong>
-                                        {metrics.distance.toFixed(1)} km
-                                    </strong>
-
-                                    <span>Distance</span>
-                                </div>
-
-                                <div className={`${styles.activityMetric} ${styles.pace}`}>
-                                    <strong>
-                                        {formatTime(metrics.pace)}
-                                    </strong>
-
-                                    <span>Pace / km</span>
-                                </div>
-
-                                <div className={`${styles.activityMetric} ${styles.duration}`}>
-                                    <strong>
-                                        {formatTime(metrics.duration)}
-                                    </strong>
-
-                                    <span>Duration</span>
-                                </div>
-
-                                <span
-                                    className={styles.arrow}
-                                    aria-hidden={true}
-                                >
-                                    →
-                                </span>
-
-                            </Link>
-                        );
-                    })}
-
-                    {filteredActivities.length===0 && (
-                        <p className={styles.empty}>
-                            No activities found.
-                        </p>
-                    )}
-
-                </div>
-
-            </section>
-
-            {/* Connection status */}
-
-            <p className={styles.syncStatus}>
-                Garmin not connected · Showing example activities
-            </p>
-
-        </div>
+        <ActivitiesClient
+            activities={historyResult.data??[]}
+            weeklyDistance={weeklyDistance}
+            weeklyDuration={weeklyDuration}
+            weeklyRuns={weeklyActivities.length}
+        />
     );
 }
