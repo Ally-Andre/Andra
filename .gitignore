@@ -1,35 +1,41 @@
-# Dependencies
-node_modules/
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Build output
-.next/
-out/
-dist/
-build/
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Environment variables
-.env
-.env.*
-!.env.example
+# testing
+/coverage
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
+# next.js
+/.next/
+/out/
 
-# Deployment
-.vercel/
+# production
+/build
 
-# Logs
-*.log
-
-# Operating system
+# misc
 .DS_Store
-Thumbs.db
+*.pem
 
-# Private athlete data
-*.fit
-*.gpx
-*.tcx
-backend/privateData/
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -52,7 +52,7 @@ export default function Dashboard(){
                 <section className={`${styles.card} ${styles.workoutCard}`}>
 
                     <div className={styles.cardHeader}>
-                        <h2>Today's training</h2>
+                        <h2>Today&apos;s training</h2>
                         <AndraIcon name="running" size={44}/>
                     </div>
 
@@ -180,7 +180,7 @@ export default function Dashboard(){
 
                     <p>
                         Your consistency is paying off.
-                        Keep today's run relaxed and focus
+                        Keep today&apos;s run relaxed and focus
                         on building your aerobic endurance.
                     </p>
 
