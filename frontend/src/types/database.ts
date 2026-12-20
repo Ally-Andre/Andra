@@ -520,7 +520,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      import_garmin_activity: {
+        Args: { p_activity: Json; p_laps: Json; p_samples: Json }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
