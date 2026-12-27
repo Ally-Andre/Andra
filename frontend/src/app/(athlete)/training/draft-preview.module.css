@@ -1,0 +1,535 @@
+.preview{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+    min-width:0;
+    color:var(--colour-violet);
+}
+
+.preview h2,
+.preview h3,
+.preview p,
+.notice h2,
+.notice p{
+    margin:0;
+}
+
+
+/* Weekly overview */
+
+.hero{
+    min-width:0;
+    padding:30px;
+    color:var(--colour-ivory);
+    background:var(--colour-violet);
+    border-radius:30px 30px 70px 24px;
+}
+
+.heroHeader{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:20px;
+    color:var(--colour-lime);
+}
+
+.heroHeader>div{
+    min-width:0;
+}
+
+.badge{
+    display:inline-block;
+    padding:5px 10px;
+    border:1px solid rgba(255,255,255,0.25);
+    border-radius:20px;
+    color:var(--colour-ivory);
+    font-size:12px;
+    line-height:1.5;
+}
+
+.heroHeader h2{
+    margin:15px 0 8px;
+    font-family:var(--font-display);
+    font-size:clamp(26px,4vw,36px);
+    font-weight:400;
+    line-height:1.4;
+    color:var(--colour-ivory);
+}
+
+.heroHeader p{
+    font-size:14px;
+    line-height:1.6;
+    color:var(--colour-ivory);
+}
+
+.primaryMetric{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-top:26px;
+}
+
+.primaryMetric strong{
+    font-family:var(--font-heading);
+    font-size:clamp(40px,7vw,64px);
+    font-weight:600;
+    line-height:1.2;
+    color:var(--colour-lime);
+    font-variant-numeric:tabular-nums;
+}
+
+.primaryMetric span{
+    font-size:14px;
+    line-height:1.5;
+}
+
+.metrics{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+    padding-top:22px;
+    margin-top:24px;
+    border-top:1px solid rgba(255,255,255,0.2);
+}
+
+.metrics>div{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.metrics strong{
+    font-family:var(--font-heading);
+    font-size:30px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+}
+
+.metrics span{
+    font-size:13px;
+    line-height:1.5;
+}
+
+.heroNote{
+    margin-top:22px!important;
+    font-size:12px;
+    line-height:1.8;
+}
+
+
+/* Weekly calendar */
+
+.schedule{
+    min-width:0;
+}
+
+.sectionHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+}
+
+.sectionHeader h2{
+    font-family:var(--font-heading);
+    font-size:23px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.sectionHeader>span{
+    font-size:13px;
+    color:var(--colour-muted);
+    white-space:nowrap;
+}
+
+.workoutList{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-top:18px;
+}
+
+.workoutRow{
+    display:grid;
+    grid-template-columns:54px 40px minmax(0,1fr) auto;
+    align-items:center;
+    gap:14px;
+    padding:14px 16px;
+    min-height:78px;
+    border-radius:14px;
+}
+
+.runRow{
+    background:rgba(140,146,232,0.13);
+    border:1px solid rgba(48,36,86,0.12);
+}
+
+.restRow{
+    background:transparent;
+    border:1px solid var(--colour-border);
+}
+
+.day{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.day strong{
+    font-size:15px;
+    font-weight:600;
+}
+
+.day span{
+    font-size:12px;
+    line-height:1.5;
+}
+
+.workoutIcon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+}
+
+.runRow .workoutIcon{
+    background:var(--colour-lime);
+    color:var(--colour-violet);
+}
+
+.restRow .workoutIcon{
+    background:rgba(48,36,86,0.06);
+    color:var(--colour-violet);
+}
+
+.workoutInfo{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.workoutInfo strong{
+    font-size:15px;
+    font-weight:600;
+    line-height:1.5;
+}
+
+.workoutInfo span{
+    font-size:12px;
+    line-height:1.6;
+}
+
+.distance{
+    font-family:var(--font-heading);
+    font-size:20px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+
+/* Andre's explanation */
+
+.analysis{
+    padding:26px;
+    background:var(--colour-pink);
+    color:var(--colour-violet);
+    border-radius:30px 22px 48px 20px;
+}
+
+.noticeHeader{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.noticeHeader h2{
+    font-family:var(--font-heading);
+    font-size:18px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.analysis h3{
+    margin-top:20px;
+    margin-bottom:12px;
+    font-family:var(--font-display);
+    font-size:28px;
+    font-weight:400;
+    line-height:1.4;
+}
+
+.analysis p{
+    font-size:14px;
+    line-height:1.8;
+    max-width:68ch;
+}
+
+.analysis p+p{
+    margin-top:10px;
+}
+
+.reasoning{
+    padding-top:18px;
+    margin-top:18px;
+    border-top:1px solid rgba(48,36,86,0.2);
+}
+
+.reasoning summary{
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.reasoning ul{
+    padding-left:20px;
+    margin:14px 0 0;
+}
+
+.reasoning li{
+    padding:3px 0;
+    font-size:13px;
+    line-height:1.75;
+}
+
+
+/* Review and unavailable states */
+
+.notice{
+    padding:24px;
+    background:var(--colour-pink);
+    color:var(--colour-violet);
+    border-radius:24px;
+}
+
+.notice h2{
+    font-family:var(--font-heading);
+    font-size:20px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.notice p{
+    margin-top:14px;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.textLink{
+    display:inline-block;
+    margin-top:14px;
+    font-size:14px;
+    color:var(--colour-violet);
+    font-weight:600;
+    text-decoration:none;
+}
+
+.textLink:hover{
+    text-decoration:underline;
+}
+
+.textLink:focus-visible,
+.reasoning summary:focus-visible{
+    outline:2px solid var(--colour-violet);
+    outline-offset:4px;
+}
+
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    .preview{
+        gap:22px;
+    }
+
+    .hero{
+        padding:24px;
+        border-radius:26px 26px 50px 20px;
+    }
+
+    .heroHeader h2{
+        font-size:28px;
+    }
+
+    .primaryMetric strong{
+        font-size:46px;
+    }
+
+    .sectionHeader h2{
+        font-size:21px;
+    }
+
+    .workoutRow{
+        grid-template-columns:44px 32px minmax(0,1fr) auto;
+        gap:10px;
+        padding:12px;
+        min-height:72px;
+    }
+
+    .workoutIcon{
+        width:32px;
+        height:32px;
+        border-radius:9px;
+    }
+
+    .workoutInfo strong{
+        font-size:14px;
+    }
+
+    .workoutInfo span{
+        font-size:11px;
+    }
+
+    .distance{
+        font-size:18px;
+    }
+
+    .analysis{
+        padding:22px;
+    }
+
+    .analysis h3{
+        font-size:26px;
+    }
+}
+
+
+@media(max-width:360px){
+
+    .workoutRow{
+        grid-template-columns:38px 29px minmax(0,1fr) auto;
+        gap:7px;
+        padding:10px;
+    }
+
+    .workoutIcon{
+        width:29px;
+        height:29px;
+    }
+
+    .distance{
+        font-size:16px;
+    }
+}
+
+
+/* Print layout */
+
+@media print{
+
+    .preview{
+        display:block;
+    }
+
+    .preview>*+*{
+        margin-top:20px;
+    }
+
+    .hero,
+    .workoutRow,
+    .analysis,
+    .notice{
+        break-inside:avoid;
+        page-break-inside:avoid;
+    }
+
+    .hero,
+    .analysis{
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+    }
+}
+
+/* Save training draft */
+
+.saveForm{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.saveButton{
+    min-height:52px;
+    width:100%;
+    padding:14px 24px;
+    border:0;
+    border-radius:16px;
+    background:var(--colour-lime);
+    color:var(--colour-violet);
+    font-family:var(--font-heading);
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity 0.2s;
+}
+
+.saveButton:hover:not(:disabled){
+    opacity:0.85;
+}
+
+.saveButton:disabled{
+    opacity:0.65;
+    cursor:default;
+}
+
+.saveButton:focus-visible{
+    outline:2px solid var(--colour-violet);
+    outline-offset:4px;
+}
+
+.saveError{
+    font-size:13px;
+    line-height:1.6;
+    color:#A12636;
+}
+
+.saveSuccess{
+    font-size:13px;
+    line-height:1.6;
+    color:#246B45;
+}
+
+
+/* Persisted plan confirmation */
+
+.savedNotice{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:18px 20px;
+    background:rgba(140,146,232,0.13);
+    border:1px solid var(--colour-border);
+    border-radius:16px;
+}
+
+.savedNotice strong{
+    font-family:var(--font-heading);
+    font-size:16px;
+    font-weight:600;
+}
+
+.savedNotice p{
+    margin-top:5px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+@media(prefers-reduced-motion:reduce){
+    .saveButton{
+        transition:none;
+    }
+}
+
+@media print{
+    .saveForm{
+        display:none;
+    }
+
+    .savedNotice{
+        break-inside:avoid;
+    }
+}

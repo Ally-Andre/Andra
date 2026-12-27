@@ -2,6 +2,7 @@ import Link from "next/link";
 import AndraIcon from "@/components/icons/AndraIcon";
 import{ getTrainingBaseline } from "@/lib/training/history";
 import type{ TrainingBaseline } from "@/lib/training/baseline";
+import DraftPreview from "./DraftPreview";
 import styles from "./training.module.css";
 
 export const dynamic="force-dynamic";
@@ -99,11 +100,13 @@ export default async function Training(){
                 <h1>Your training.</h1>
 
                 <p>
-                    Your running baseline ·
-                    Last four completed weeks
+                    Your schedule and recent running history
                 </p>
 
             </header>
+
+
+            <DraftPreview baseline={baseline} />
 
 
             {/* Training baseline overview */}
@@ -416,7 +419,7 @@ export default async function Training(){
                                 size={24}
                             />
 
-                            <h3>Training engine</h3>
+                            <h3>Running history coverage</h3>
 
                         </div>
 
@@ -431,10 +434,8 @@ export default async function Training(){
                         </p>
 
                         <small>
-                            Training plans and intensity targets
-                            have not been generated yet.
-                            Historical pace does not represent
-                            a prescribed training pace.
+                            Recent running history informs the starting
+                            workload for newly generated training plans.
                         </small>
 
                     </section>

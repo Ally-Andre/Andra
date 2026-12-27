@@ -520,6 +520,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      save_training_draft: {
+        Args: {
+          p_start_date: string
+          p_race_goal_id: string | null
+          p_distances: number[]
+        }
+        Returns: {
+          status: string
+          plan_id: string
+        }[]
+      }
       import_garmin_activity: {
         Args: { p_activity: Json; p_laps: Json; p_samples: Json }
         Returns: Json

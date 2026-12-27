@@ -1,0 +1,458 @@
+import Link from "next/link";
+
+import AndraIcon from "@/components/icons/AndraIcon";
+
+import{
+    getTrainingDraft,
+} from "@/lib/training/draft-history";
+
+import{
+    draftSignature,
+    getSavedTrainingPlan,
+} from "@/lib/training/saved-plans";
+
+import type{
+    TrainingBaseline,
+} from "@/lib/training/baseline";
+
+import SaveDraftForm from "./SaveDraftForm";
+
+import styles from "./draft-preview.module.css";
+
+
+interface DraftPreviewProps{
+    baseline:TrainingBaseline;
+}
+
+
+function formatDistance(metres:number){
+    return `${(metres/1000).toFixed(1)} km`;
+}
+
+
+function formatDate(value:string){
+    return new Intl.DateTimeFormat("en-ZA",{
+        day:"numeric",
+        month:"short",
+        timeZone:"UTC",
+    }).format(
+        new Date(`${value}T00:00:00Z`)
+    );
+}
+
+
+function formatDay(value:string){
+    return new Intl.DateTimeFormat("en-ZA",{
+        weekday:"short",
+        timeZone:"UTC",
+    }).format(
+        new Date(`${value}T00:00:00Z`)
+    );
+}
+
+
+// Prefer persisted plans over regenerated previews.
+
+async function loadPlan(
+    baseline:TrainingBaseline
+){
+    try{
+
+        const saved=await getSavedTrainingPlan(
+            new Date(baseline.asOf)
+        );
+
+        if(saved){
+            return{
+                kind:"saved" as const,
+                plan:saved,
+            };
+        }
+
+        const result=await getTrainingDraft(
+            baseline
+        );
+
+        if(result.status==="review_required"){
+            return{
+                kind:"review" as const,
+                reason:result.reason,
+            };
+        }
+
+        return{
+            kind:"preview" as const,
+            plan:result.plan,
+        };
+
+    }
+    catch(error){
+
+        console.error(
+            "Unable to retrieve training plan:",
+            error
+        );
+
+        return{
+            kind:"error" as const,
+        };
+    }
+}
+
+
+export default async function DraftPreview({
+    baseline,
+}:DraftPreviewProps){
+
+    const result=await loadPlan(baseline);
+
+
+    // Handle retrieval errors.
+
+    if(result.kind==="error"){
+        return (
+            <section className={styles.notice}>
+
+                <h2>Training plan unavailable</h2>
+
+                <p>
+                    Your training plan could not be
+                    retrieved. Please try again later.
+                </p>
+
+            </section>
+        );
+    }
+
+
+    // Handle insufficient evidence.
+
+    if(result.kind==="review"){
+        return (
+            <section className={styles.notice}>
+
+                <div className={styles.noticeHeader}>
+
+                    <AndraIcon
+                        name="andre"
+                        size={28}
+                    />
+
+                    <h2>Your starting point</h2>
+
+                </div>
+
+                <p>{result.reason}</p>
+
+                <Link
+                    href="/settings"
+                    className={styles.textLink}
+                >
+                    Review athlete settings →
+                </Link>
+
+            </section>
+        );
+    }
+
+
+    const {plan}=result;
+
+    const isPreview=result.kind==="preview";
+
+    const isActive=plan.status==="active";
+
+    const runningDays=plan.workouts.filter(
+        workout=>workout.workout_type!=="rest"
+    ).length;
+
+    const restDays=plan.workouts.filter(
+        workout=>workout.workout_type==="rest"
+    ).length;
+
+    const totalDistance=plan.workouts.reduce(
+        (sum,workout)=>
+            sum+(workout.planned_distance_m??0),
+        0
+    );
+
+    const planLabel=
+        isPreview
+            ?"Proposed draft"
+            :isActive
+                ?"Active plan"
+                :"Saved draft";
+
+
+    return (
+        <section className={styles.preview}>
+
+            {/* Plan overview */}
+
+            <div className={styles.hero}>
+
+                <div className={styles.heroHeader}>
+
+                    <div>
+
+                        <span className={styles.badge}>
+                            {planLabel}
+                        </span>
+
+                        <h2>Your training week.</h2>
+
+                        <p>
+                            {formatDate(plan.start_date)}
+                            {" – "}
+                            {formatDate(plan.end_date)}
+                        </p>
+
+                    </div>
+
+                    <AndraIcon
+                        name="calendar"
+                        size={42}
+                    />
+
+                </div>
+
+                <div className={styles.primaryMetric}>
+
+                    <strong>
+                        {formatDistance(totalDistance)}
+                    </strong>
+
+                    <span>
+                        {isPreview
+                            ?"Proposed weekly distance"
+                            :"Planned weekly distance"}
+                    </span>
+
+                </div>
+
+                <div className={styles.metrics}>
+
+                    <div>
+
+                        <strong>{runningDays}</strong>
+
+                        <span>Running days</span>
+
+                    </div>
+
+                    <div>
+
+                        <strong>{restDays}</strong>
+
+                        <span>Rest days</span>
+
+                    </div>
+
+                </div>
+
+                <p className={styles.heroNote}>
+
+                    {isPreview
+                        ?"Based on your recent running history. Review the proposed schedule before saving."
+                        :isActive
+                            ?"Your approved training schedule."
+                            :"Your schedule is saved and will not change automatically. Approval is still required."}
+
+                </p>
+
+            </div>
+
+
+            {/* Weekly schedule */}
+
+            <div className={styles.schedule}>
+
+                <div className={styles.sectionHeader}>
+
+                    <h2>Weekly schedule</h2>
+
+                    <span>
+                        {plan.workouts.length} entries
+                    </span>
+
+                </div>
+
+                <div className={styles.workoutList}>
+
+                    {plan.workouts.map(workout=>{
+
+                        const isRest=
+                            workout.workout_type==="rest";
+
+                        return (
+                            <div
+                                key={workout.scheduled_date}
+                                className={`${styles.workoutRow} ${
+                                    isRest
+                                        ?styles.restRow
+                                        :styles.runRow
+                                }`}
+                            >
+
+                                <div className={styles.day}>
+
+                                    <strong>
+                                        {formatDay(
+                                            workout.scheduled_date
+                                        )}
+                                    </strong>
+
+                                    <span>
+                                        {formatDate(
+                                            workout.scheduled_date
+                                        )}
+                                    </span>
+
+                                </div>
+
+                                <div className={styles.workoutIcon}>
+
+                                    <AndraIcon
+                                        name={
+                                            isRest
+                                                ?"recovery"
+                                                :"running"
+                                        }
+                                        size={25}
+                                    />
+
+                                </div>
+
+                                <div className={styles.workoutInfo}>
+
+                                    <strong>
+                                        {workout.title}
+                                    </strong>
+
+                                    <span>
+                                        {isRest
+                                            ?"No scheduled run"
+                                            :workout.workout_type==="easy"
+                                                ?"Comfortable effort"
+                                                :"Planned workout"}
+                                    </span>
+
+                                </div>
+
+                                <strong className={styles.distance}>
+
+                                    {isRest||
+                                        workout.planned_distance_m===null
+                                            ?"—"
+                                            :formatDistance(
+                                                workout.planned_distance_m
+                                            )}
+
+                                </strong>
+
+                            </div>
+                        );
+                    })}
+
+                </div>
+
+            </div>
+
+
+            {/* Save action or persisted plan status */}
+
+            {result.kind==="preview"?(
+                <SaveDraftForm
+                    signature={draftSignature(result.plan)}
+                />
+            ):(
+                <div className={styles.savedNotice}>
+
+                    <AndraIcon
+                        name="calendar"
+                        size={26}
+                    />
+
+                    <div>
+
+                        <strong>
+                            {isActive
+                                ?"Plan active"
+                                :"Your draft is saved"}
+                        </strong>
+
+                        <p>
+                            {isActive
+                                ?"Your approved workouts are available."
+                                :"Your workouts are stored securely in Andra."}
+                        </p>
+
+                    </div>
+
+                </div>
+            )}
+
+
+            {/* Andre's perspective */}
+
+            <div className={styles.analysis}>
+
+                <div className={styles.noticeHeader}>
+
+                    <AndraIcon
+                        name="andre"
+                        size={30}
+                    />
+
+                    <h2>Andre&apos;s perspective</h2>
+
+                </div>
+
+                <h3>Let&apos;s build consistency.</h3>
+
+                {result.kind==="preview"?(
+                    <>
+
+                        <p>
+                            This draft uses your recorded
+                            running history and preferences
+                            to propose a starting workload.
+                        </p>
+
+                        <p>
+                            Review the schedule before
+                            committing to your training week.
+                        </p>
+
+                        <details className={styles.reasoning}>
+
+                            <summary>Why this plan?</summary>
+
+                            <ul>
+
+                                {result.plan.reasoning.map(
+                                    reason=>(
+                                        <li key={reason}>
+                                            {reason}
+                                        </li>
+                                    )
+                                )}
+
+                            </ul>
+
+                        </details>
+
+                    </>
+                ):(
+                    <p>
+                        Your training schedule is stored,
+                        so importing new runs will not
+                        silently change your planned workouts.
+                    </p>
+                )}
+
+            </div>
+
+        </section>
+    );
+}
