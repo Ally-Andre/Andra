@@ -4,10 +4,6 @@ import{
     extractSustainedEfforts,
 } from "./efforts";
 
-import type{
-    EffortSample,
-} from "./efforts";
-
 import{
     buildAutomaticEstimate,
 } from "./estimation";
@@ -15,6 +11,18 @@ import{
 import{
     calculateVdot,
 } from "./fitness";
+
+import{
+    analyseActivityIntensity,
+} from "./intensity";
+
+import{
+    buildEffortCalibration,
+} from "./calibration";
+
+import type{
+    CalibrationSample,
+} from "./calibration";
 
 
 type SupabaseClient=Awaited<
@@ -38,6 +46,10 @@ interface RunningActivity{
     id:string;
     name:string;
     started_at:string;
+    distance_m:number|null;
+    timer_time_seconds:number|null;
+    average_heart_rate_bpm:number|null;
+    source_metadata:unknown;
 }
 
 
@@ -62,7 +74,11 @@ async function getRecentActivities(
             .select(`
                 id,
                 name,
-                started_at
+                started_at,
+                distance_m,
+                timer_time_seconds,
+                average_heart_rate_bpm,
+                source_metadata
             `)
             .eq("user_id",userId)
             .eq("sport","running")
@@ -93,7 +109,7 @@ async function getRecentActivities(
 }
 
 
-// Retrieve activity samples in batches
+// Retrieve activity samples
 
 async function getActivitySamples(
     supabase:SupabaseClient,
@@ -102,7 +118,7 @@ async function getActivitySamples(
 ){
     const samplesByActivity=new Map<
         string,
-        EffortSample[]
+        CalibrationSample[]
     >();
 
     for(
@@ -124,7 +140,8 @@ async function getActivitySamples(
                     activity_id,
                     elapsed_milliseconds,
                     distance_m,
-                    heart_rate_bpm
+                    heart_rate_bpm,
+                    altitude_m
                 `)
                 .eq("user_id",userId)
                 .in("activity_id",batch)
@@ -154,6 +171,9 @@ async function getActivitySamples(
 
                     heart_rate_bpm:
                         sample.heart_rate_bpm,
+
+                    altitude_m:
+                        sample.altitude_m,
                 });
 
                 samplesByActivity.set(
@@ -174,9 +194,9 @@ async function getActivitySamples(
 }
 
 
-// Build automatic performance estimate
+// Build complete performance context
 
-export async function getAutomaticPerformance(
+export async function getAutomaticPerformanceContext(
     supabase:SupabaseClient,
     userId:string,
     now:Date=new Date()
@@ -193,10 +213,17 @@ export async function getAutomaticPerformance(
         activities.map(activity=>activity.id)
     );
 
+
+    // Analyse each activity
+
     const evidence=activities.map(activity=>{
         const samples=samplesByActivity.get(
             activity.id
         )??[];
+
+        const intensity=analyseActivityIntensity(
+            activity
+        );
 
         const efforts=extractSustainedEfforts(
             samples,
@@ -205,15 +232,110 @@ export async function getAutomaticPerformance(
 
         return{
             activityId:activity.id,
+
             activityName:activity.name,
+
             startedAt:activity.started_at,
+
+            recordedMaxHeartRate:
+                intensity.recordedMaxHeartRate,
+
+            recordedRestingHeartRate:
+                intensity.recordedRestingHeartRate,
+
+            garminVo2Max:
+                intensity.garminVo2Max,
+
+            samples,
+
             efforts,
         };
     });
 
-    return buildAutomaticEstimate(
+
+    // Observed performance estimator
+
+    const estimate=buildAutomaticEstimate(
         evidence,
         calculateVdot,
         now
     );
+
+
+    // Experimental effort calibration
+
+    const calibration=buildEffortCalibration(
+        evidence,
+        now
+    );
+
+
+    // Latest available Garmin estimate
+
+    const latestGarmin=evidence.find(
+        activity=>activity.garminVo2Max!==null
+    );
+
+
+    // Recent endurance evidence
+
+    const distances=activities
+        .map(activity=>activity.distance_m)
+        .filter(
+            (distance):distance is number=>
+                distance!==null &&
+                Number.isFinite(distance) &&
+                distance>0
+        );
+
+    const recentDistanceM=distances.reduce(
+        (total,distance)=>total+distance,
+        0
+    );
+
+    const longestRecentRunM=distances.length>0
+        ?Math.max(...distances)
+        :null;
+
+    return{
+        estimate,
+
+        calibration,
+
+        garminVo2Max:
+            latestGarmin?.garminVo2Max??null,
+
+        garminVo2MaxRecordedAt:
+            latestGarmin?.startedAt??null,
+
+        recentRunCount:activities.length,
+
+        runsWithDistance:distances.length,
+
+        recentDistanceM,
+
+        longestRecentRunM,
+    };
+}
+
+
+export type PerformanceContext=Awaited<
+    ReturnType<typeof getAutomaticPerformanceContext>
+>;
+
+
+// Preserve compatibility with the existing estimator
+
+export async function getAutomaticPerformance(
+    supabase:SupabaseClient,
+    userId:string,
+    now:Date=new Date()
+){
+    const context=await getAutomaticPerformanceContext(
+        supabase,
+        userId,
+        now
+    );
+
+    return context.estimate;
 }

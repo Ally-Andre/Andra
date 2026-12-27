@@ -1,52 +1,72 @@
 .predictions{
-    max-width:1200px;
+    max-width:880px;
+    width:100%;
     margin:0 auto;
-    padding:32px;
-    padding-bottom:120px;
+    padding:36px 32px 120px;
     display:flex;
     flex-direction:column;
-    gap:32px;
+    gap:28px;
     color:var(--colour-violet);
 }
 
-/* Header */
+.predictions,
+.predictions *{
+    box-sizing:border-box;
+}
+
+.predictions h1,
+.predictions h2,
+.predictions h3,
+.predictions p{
+    margin:0;
+}
+
+
+/* Page heading */
 
 .header h1{
-    margin:0;
     font-family:var(--font-display);
-    font-size:clamp(32px,5vw,48px);
+    font-size:clamp(34px,5vw,48px);
     font-weight:400;
-    color:var(--colour-violet);
+    line-height:1.25;
 }
 
 .header p{
     margin-top:10px;
     font-size:14px;
+    line-height:1.6;
     color:var(--colour-muted);
 }
 
-/* Race selector */
+
+/* Race distance selector */
 
 .raceSelector{
-    display:flex;
-    flex-wrap:wrap;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:8px;
+    padding:5px;
+    background:rgba(48,36,86,0.055);
+    border-radius:18px;
 }
 
 .raceButton{
-    padding:10px 18px;
+    min-width:0;
+    min-height:46px;
+    padding:10px 12px;
     border:0;
-    border-radius:24px;
-    background:rgba(48,36,86,0.06);
+    border-radius:13px;
+    background:transparent;
     color:var(--colour-violet);
     font-family:var(--font-body);
-    font-size:13px;
+    font-size:14px;
+    font-weight:600;
     cursor:pointer;
     transition:background 0.2s,color 0.2s;
 }
 
 .raceButton:hover{
-    background:rgba(48,36,86,0.12);
+    background:rgba(48,36,86,0.08);
 }
 
 .raceButton.activeRace{
@@ -54,328 +74,189 @@
     color:var(--colour-ivory);
 }
 
-/* Main layout */
 
-.predictionGrid{
-    display:grid;
-    grid-template-columns:minmax(0,1.3fr) minmax(0,0.7fr);
-    align-items:center;
-    gap:40px;
-}
+/* Main performance card */
 
-/* Current prediction */
-
-.mainPrediction{
+.hero{
     min-width:0;
-    padding:32px;
+    padding:36px;
     background:var(--colour-violet);
     color:var(--colour-ivory);
-    border-radius:32px 32px 90px 24px;
+    border-radius:30px 30px 76px 24px;
 }
 
-.predictionHeader{
+.heroHeader{
     display:flex;
-    align-items:center;
+    align-items:flex-start;
     justify-content:space-between;
-    gap:16px;
+    gap:20px;
     color:var(--colour-lime);
-    font-size:15px;
 }
 
-.predictedTime{
-    margin-top:24px;
+.heroHeader h2{
     font-family:var(--font-heading);
-    font-size:clamp(44px,7vw,76px);
+    font-size:20px;
     font-weight:600;
+    line-height:1.3;
+}
+
+.heroHeader>div{
+    min-width:0;
+}
+
+.heroHeader>svg{
+    flex-shrink:0;
+}
+
+.raceMeta{
+    margin-top:8px!important;
+    font-size:14px;
+    color:var(--colour-ivory);
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.heroResult{
+    margin-top:32px;
+}
+
+.heroLabel{
+    font-size:14px;
+    line-height:1.5;
+    color:var(--colour-ivory);
+}
+
+.heroTime{
+    display:block;
+    margin:6px 0;
+    font-family:var(--font-heading);
+    font-size:clamp(48px,9vw,82px);
+    font-weight:600;
+    line-height:1.15;
+    letter-spacing:-0.045em;
     font-variant-numeric:tabular-nums;
-    line-height:1.2;
     color:var(--colour-lime);
 }
 
-.predictedPace{
-    margin-top:10px;
-    font-size:14px;
+.heroPace{
+    font-size:16px;
+    line-height:1.5;
+    color:var(--colour-ivory);
 }
+
+
+/* Goal comparison */
 
 .goalComparison{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:20px;
+    gap:24px;
     margin-top:28px;
     padding-top:24px;
-    border-top:1px solid rgba(255,255,255,0.15);
+    border-top:1px solid rgba(255,255,255,0.22);
 }
 
-.goalComparison>div{
+.goalMetric{
+    min-width:0;
     display:flex;
     flex-direction:column;
-    gap:8px;
+    align-items:flex-start;
+    gap:6px;
 }
 
-.goalComparison span{
-    font-size:12px;
-    opacity:0.75;
+.goalMetric>span{
+    font-size:14px;
+    line-height:1.5;
+    color:var(--colour-ivory);
 }
 
-.goalComparison strong{
+.goalMetric>strong{
     font-family:var(--font-heading);
-    font-size:clamp(22px,3vw,30px);
+    font-size:clamp(26px,4vw,36px);
     font-weight:600;
     font-variant-numeric:tabular-nums;
+    line-height:1.25;
 }
 
-.predictionStatus{
-    margin-top:24px;
-    font-size:11px;
-    opacity:0.75;
+.goalMetric>small{
+    font-size:14px;
+    line-height:1.5;
 }
 
-/* Section headings */
-
-.sectionHeader{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
+.goalGap{
+    color:var(--colour-pink);
 }
 
-.sectionHeader h2,
-.allPredictions h2{
-    margin:0;
-    font-family:var(--font-heading);
-    font-size:22px;
-    font-weight:600;
-    color:var(--colour-violet);
+.goalValue{
+    color:var(--colour-lime);
 }
 
-.description{
-    margin-top:12px;
-    font-size:13px;
-    line-height:1.7;
-    color:var(--colour-muted);
-}
-
-/* Editable target */
-
-.goal{
-    min-width:0;
-}
-
-.goalForm{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    margin-top:24px;
-}
-
-.goalForm label{
-    font-size:13px;
-    font-weight:600;
-}
-
-.goalForm input{
-    width:100%;
-    min-width:0;
-    padding:14px 16px;
-    border:1px solid var(--colour-border);
-    border-radius:14px;
-    background:transparent;
-    color:var(--colour-violet);
-    font-family:var(--font-heading);
-    font-size:22px;
-}
-
-.goalForm input[aria-invalid="true"]{
-    border-color:#A94B42;
-}
-
-.goalForm small{
-    font-size:11px;
-    color:var(--colour-muted);
-}
-
-.goalForm button{
-    align-self:flex-start;
-    padding:10px 18px;
-    border:0;
-    border-radius:24px;
-    background:var(--colour-violet);
-    color:var(--colour-ivory);
-    font-family:var(--font-body);
-    font-size:13px;
-    cursor:pointer;
-}
-
-.goalForm button:hover{
-    background:var(--colour-dark);
-}
-
-.targetPace{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    margin-top:24px;
-    padding-top:20px;
-    border-top:1px solid var(--colour-border);
-}
-
-.targetPace>span{
-    font-size:12px;
-    color:var(--colour-muted);
-}
-
-.targetPace strong{
-    font-family:var(--font-heading);
-    font-size:36px;
-    font-weight:600;
-}
-
-.targetPace small{
-    font-size:16px;
-    font-weight:400;
-}
-
-/* Prediction history */
-
-.historyGrid{
-    display:grid;
-    grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr);
-    align-items:start;
-    gap:40px;
-}
-
-.history{
-    min-width:0;
-}
-
-.improvement{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    margin:24px 0 20px;
-}
-
-.improvement strong{
-    font-family:var(--font-heading);
-    font-size:40px;
-    font-weight:600;
-}
-
-.improvement span{
-    font-size:13px;
-    font-weight:500;
-    color:#326C50;
-}
-
-.predictionGraph{
-    display:block;
-    width:100%;
-    height:auto;
-}
-
-.axisLabel{
-    font-family:var(--font-body);
-    font-size:10px;
-    fill:var(--colour-muted);
-}
-
-/* Graph legend */
-
-.legend{
+.heroFooter{
     display:flex;
     flex-wrap:wrap;
-    gap:16px;
-    margin-top:14px;
-}
-
-.legend>div{
-    display:flex;
+    justify-content:space-between;
     align-items:center;
-    gap:6px;
-    font-size:11px;
-    color:var(--colour-muted);
+    gap:12px;
+    margin-top:28px;
+    padding-top:20px;
+    border-top:1px solid rgba(255,255,255,0.22);
 }
 
-.legendPrediction{
-    width:10px;
-    height:10px;
-    border-radius:3px;
-    background:var(--colour-periwinkle);
+.heroFooter p{
+    max-width:480px;
+    font-size:12px;
+    line-height:1.7;
+    color:var(--colour-ivory);
 }
 
-.legendGoal{
-    width:10px;
-    height:10px;
-    border-radius:3px;
-    background:#798F36;
+.heroFooter a{
+    font-size:13px;
+    font-weight:600;
+    color:var(--colour-lime);
+    text-decoration:none;
 }
 
-/* All race predictions */
+.heroFooter a:hover{
+    text-decoration:underline;
+}
 
-.allPredictions{
+
+/* Saved goal notice */
+
+.goalNotice{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+    padding:18px 20px;
+    border:1px solid var(--colour-border);
+    border-radius:16px;
+}
+
+.goalNotice>div{
     min-width:0;
 }
 
-.allPredictions h2{
-    margin-bottom:16px;
-}
-
-.predictionRow{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
-    padding:20px 12px;
-    background:transparent;
-    border:0;
-    border-bottom:1px solid var(--colour-border);
-    color:var(--colour-violet);
-    text-align:left;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.predictionRow:hover{
-    background:rgba(140,146,232,0.1);
-}
-
-.selectedPrediction{
-    background:rgba(140,146,232,0.16);
-    border-radius:14px;
-    border-bottom-color:transparent;
-}
-
-.predictionRow>div{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-}
-
-.predictionRow>div strong{
+.goalNotice strong{
     font-size:15px;
+    overflow-wrap:anywhere;
 }
 
-.predictionRow span{
-    font-size:12px;
-    color:var(--colour-muted);
+.goalNotice p{
+    margin-top:5px;
+    font-size:13px;
+    line-height:1.6;
 }
 
-.rowTime{
-    font-family:var(--font-heading);
-    font-size:24px;
-    font-weight:600;
-    font-variant-numeric:tabular-nums;
-}
 
-/* Andre's analysis */
+/* Andre's perspective */
 
 .analysis{
-    max-width:720px;
-    padding:28px;
+    padding:28px 30px;
     background:var(--colour-pink);
     color:var(--colour-violet);
-    border-radius:48px 24px 64px 20px;
+    border-radius:30px 22px 48px 20px;
 }
 
 .analysisHeader{
@@ -385,58 +266,433 @@
 }
 
 .analysisHeader h2{
-    margin:0;
     font-family:var(--font-heading);
-    font-size:18px;
+    font-size:17px;
     font-weight:600;
-    color:var(--colour-violet);
 }
 
 .analysis h3{
-    margin:20px 0;
+    margin-top:20px;
+    margin-bottom:14px;
     font-family:var(--font-display);
-    font-size:30px;
+    font-size:clamp(24px,4vw,32px);
     font-weight:400;
-    line-height:1.3;
+    line-height:1.4;
 }
 
 .analysis p{
-    font-size:14px;
+    max-width:66ch;
+    font-size:15px;
     line-height:1.8;
 }
 
-.analysis small{
-    display:block;
+.analysis p+p{
+    margin-top:10px;
+}
+
+
+/* Shared section headings */
+
+.sectionHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+}
+
+.sectionHeader h2{
+    font-family:var(--font-heading);
+    font-size:23px;
+    font-weight:600;
+    line-height:1.3;
+}
+
+.sectionHeader p{
+    margin-top:6px;
+    font-size:14px;
+    line-height:1.6;
+    color:var(--colour-muted);
+}
+
+
+/* Recent training */
+
+.trainingSummary{
+    padding:4px 0 24px;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.metricsGrid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    margin:26px 0;
+}
+
+.metric{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.metric strong{
+    font-family:var(--font-heading);
+    font-size:clamp(22px,4vw,30px);
+    line-height:1.25;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.03em;
+    overflow-wrap:normal;
+}
+
+.metric span{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--colour-violet);
+}
+
+.textLink{
+    display:inline-block;
+    color:var(--colour-violet);
+    font-size:14px;
+    line-height:1.5;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.textLink:hover{
+    text-decoration:underline;
+}
+
+
+/* Race equivalents */
+
+.allPredictions{
+    min-width:0;
+}
+
+.raceList{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
     margin-top:20px;
-    font-size:11px;
-    opacity:0.75;
+}
+
+.predictionRow{
+    width:100%;
+    min-width:0;
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:16px 18px;
+    background:transparent;
+    border:1px solid transparent;
+    border-bottom-color:var(--colour-border);
+    border-radius:12px;
+    color:var(--colour-violet);
+    font-family:var(--font-body);
+    cursor:pointer;
+    text-align:left;
+    transition:background 0.2s;
+}
+
+.predictionRow:hover{
+    background:rgba(48,36,86,0.06);
+}
+
+.selectedPrediction{
+    background:rgba(140,146,232,0.16);
+    border-color:rgba(48,36,86,0.16);
+}
+
+.rowInfo{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.rowInfo>strong{
+    font-size:15px;
+    line-height:1.5;
+    font-weight:600;
+    overflow-wrap:anywhere;
+}
+
+.rowInfo>span{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--colour-violet);
+}
+
+.rowTime{
+    flex-shrink:0;
+    font-family:var(--font-heading);
+    font-size:26px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+
+/* Expandable performance evidence */
+
+.evidence{
+    min-width:0;
+    border:1px solid var(--colour-border);
+    border-radius:20px;
+    background:rgba(48,36,86,0.025);
+}
+
+.evidenceSummary{
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:20px;
+    cursor:pointer;
+    list-style:none;
+    border-radius:20px;
+}
+
+.evidenceSummary::-webkit-details-marker{
+    display:none;
+}
+
+.evidenceSummary::marker{
+    content:"";
+}
+
+.evidenceSummary>div{
+    min-width:0;
+    flex:1;
+}
+
+.evidenceSummary h2{
+    font-family:var(--font-heading);
+    font-size:16px;
+    font-weight:600;
+    line-height:1.5;
+}
+
+.evidenceSummary p{
+    margin-top:5px;
+    font-size:13px;
+    line-height:1.5;
+    color:var(--colour-muted);
+}
+
+.chevron{
+    flex-shrink:0;
+    display:block;
+    width:10px;
+    height:10px;
+    margin:0 5px 5px 4px;
+    border-right:2px solid var(--colour-violet);
+    border-bottom:2px solid var(--colour-violet);
+    transform:rotate(45deg);
+    transition:transform 0.2s;
+}
+
+.evidence[open] .chevron{
+    transform:rotate(225deg);
+    margin-bottom:0;
+}
+
+.evidence[open] .evidenceSummary{
+    border-bottom:1px solid var(--colour-border);
+    border-radius:20px 20px 0 0;
+}
+
+.evidenceContent{
+    padding:24px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+}
+
+.evidenceSection{
+    min-width:0;
+}
+
+.evidenceSection+.evidenceSection{
+    padding-top:24px;
+    border-top:1px solid var(--colour-border);
+}
+
+.evidenceSection h3{
+    font-family:var(--font-heading);
+    font-size:18px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.fitnessList{
+    margin-top:12px;
+}
+
+.fitnessRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:18px 0;
+    border-bottom:1px solid var(--colour-border);
+}
+
+.fitnessRow:last-child{
+    border-bottom:0;
+}
+
+.fitnessRow>div{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.fitnessRow>div strong{
+    font-size:14px;
+    line-height:1.5;
+}
+
+.fitnessRow>div span{
+    font-size:12px;
+    line-height:1.6;
+}
+
+.fitnessValue{
+    flex-shrink:0;
+    font-family:var(--font-heading);
+    font-size:28px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+}
+
+.evidenceStats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:24px;
+    margin:18px 0;
+}
+
+.evidenceStats>.metric{
+    flex:1 1 125px;
+}
+
+.evidenceStats .metric strong{
+    font-size:24px;
+}
+
+.evidenceStats .metric span{
+    font-size:12px;
+}
+
+
+/* Supporting activities */
+
+.effortList{
+    margin-top:20px;
+}
+
+.effortRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:18px 0;
+    border-bottom:1px solid var(--colour-border);
+    color:var(--colour-violet);
+    text-decoration:none;
+}
+
+.effortRow:last-child{
+    border-bottom:0;
+}
+
+.effortRow:hover{
+    background:rgba(48,36,86,0.04);
+}
+
+.effortPace{
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+}
+
+.effortPace strong{
+    font-family:var(--font-heading);
+    font-size:20px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+.effortPace span{
+    font-size:12px;
+    line-height:1.5;
+}
+
+
+/* Supporting copy */
+
+.description{
+    margin-top:14px!important;
+    font-size:13px;
+    line-height:1.75;
+    color:var(--colour-violet);
 }
 
 .disclaimer{
     font-size:12px;
-    line-height:1.6;
+    line-height:1.8;
     color:var(--colour-muted);
 }
+
 
 /* Accessibility */
 
 .raceButton:focus-visible,
 .predictionRow:focus-visible,
-.goalForm input:focus-visible,
-.goalForm button:focus-visible{
-    outline:2px solid var(--colour-periwinkle);
-    outline-offset:3px;
+.evidenceSummary:focus-visible,
+.effortRow:focus-visible,
+.textLink:focus-visible,
+.heroFooter a:focus-visible{
+    outline:2px solid var(--colour-violet);
+    outline-offset:4px;
 }
+
+.heroFooter a:focus-visible{
+    outline-color:var(--colour-lime);
+}
+
+@media(prefers-reduced-motion:reduce){
+    .raceButton,
+    .predictionRow,
+    .chevron{
+        transition:none;
+    }
+}
+
 
 /* Tablet */
 
-@media(max-width:1000px){
-    .predictionGrid,
-    .historyGrid{
-        grid-template-columns:1fr;
-        gap:32px;
+@media(max-width:800px){
+    .predictions{
+        padding:28px 24px 120px;
+        gap:24px;
+    }
+
+    .hero{
+        padding:28px;
     }
 }
+
 
 /* Mobile */
 
@@ -446,63 +702,224 @@
         gap:24px;
     }
 
+    .header h1{
+        font-size:36px;
+    }
+
     .raceSelector{
-        gap:6px;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:5px;
     }
 
     .raceButton{
-        padding:9px 12px;
-        font-size:11px;
+        padding:10px 8px;
+        font-size:13px;
     }
 
-    .predictionGrid,
-    .historyGrid{
-        gap:28px;
-    }
-
-    .mainPrediction{
+    .hero{
         padding:24px;
-        border-radius:28px 28px 64px 20px;
+        border-radius:26px 26px 52px 20px;
     }
 
-    .predictionHeader{
+    .heroHeader h2{
+        font-size:19px;
+    }
+
+    .heroResult{
+        margin-top:26px;
+    }
+
+    .heroTime{
+        font-size:clamp(42px,12vw,64px);
+    }
+
+    .heroLabel{
         font-size:13px;
     }
 
-    .predictedTime{
-        font-size:48px;
-    }
-
-    .predictedPace{
-        font-size:13px;
+    .heroPace{
+        font-size:14px;
     }
 
     .goalComparison{
-        gap:12px;
+        gap:16px;
+        margin-top:24px;
+        padding-top:20px;
     }
 
-    .goalComparison strong{
-        font-size:24px;
+    .goalMetric>span{
+        font-size:12px;
     }
 
-    .goalComparison span{
-        font-size:11px;
+    .goalMetric>strong{
+        font-size:26px;
     }
 
-    .targetPace strong{
-        font-size:32px;
+    .goalMetric>small{
+        font-size:12px;
     }
 
-    .rowTime{
-        font-size:22px;
+    .heroFooter{
+        margin-top:24px;
     }
 
     .analysis{
-        padding:24px;
-        border-radius:36px 20px 48px 16px;
+        padding:24px 22px;
+        border-radius:26px 20px 40px 18px;
     }
 
-    .analysis h3{
-        font-size:26px;
+    .analysis p{
+        font-size:14px;
+    }
+
+    .sectionHeader h2{
+        font-size:21px;
+    }
+
+    .metricsGrid{
+        gap:12px;
+        margin:22px 0;
+    }
+
+    .metricsGrid .metric strong{
+        font-size:22px;
+    }
+
+    .metric span{
+        font-size:12px;
+    }
+
+    .predictionRow{
+        padding:15px 12px;
+        min-height:68px;
+    }
+
+    .rowTime{
+        font-size:23px;
+    }
+
+    .evidenceSummary{
+        padding:18px 15px;
+        gap:10px;
+    }
+
+    .evidenceSummary h2{
+        font-size:15px;
+    }
+
+    .evidenceSummary p{
+        font-size:12px;
+    }
+
+    .evidenceContent{
+        padding:20px 16px;
+    }
+
+    .effortPace strong{
+        font-size:17px;
+    }
+
+    .fitnessValue{
+        font-size:25px;
+    }
+}
+
+
+/* Narrow mobile screens */
+
+@media(max-width:380px){
+    .predictions{
+        padding-left:16px;
+        padding-right:16px;
+    }
+
+    .hero{
+        padding:20px;
+    }
+
+    .goalMetric>strong{
+        font-size:23px;
+    }
+
+    .metricsGrid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .metricsGrid .metric strong{
+        font-size:23px;
+    }
+
+    .rowTime{
+        font-size:21px;
+    }
+
+    .effortRow{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .effortPace{
+        align-items:flex-start;
+    }
+}
+
+
+/* Print and PDF export */
+
+@media print{
+    .predictions{
+        display:block;
+        width:100%;
+        max-width:none;
+        padding:0;
+    }
+
+    .predictions>*+*{
+        margin-top:24px;
+    }
+
+    .hero,
+    .analysis,
+    .trainingSummary,
+    .goalNotice,
+    .predictionRow,
+    .fitnessRow,
+    .effortRow,
+    .evidenceSummary{
+        break-inside:avoid;
+        page-break-inside:avoid;
+    }
+
+    .hero,
+    .analysis{
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+    }
+
+    .hero{
+        border-radius:20px;
+    }
+
+    .heroTime{
+        font-size:52px;
+    }
+
+    .raceSelector,
+    .textLink,
+    .heroFooter a{
+        display:none;
+    }
+
+    .evidenceContent{
+        display:block;
+    }
+
+    .evidenceSection+.evidenceSection{
+        margin-top:24px;
+    }
+
+    .sectionHeader,
+    .evidenceSection h3{
+        break-after:avoid;
     }
 }

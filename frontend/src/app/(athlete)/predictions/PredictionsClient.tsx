@@ -5,14 +5,13 @@ import Link from "next/link";
 
 import AndraIcon from "@/components/icons/AndraIcon";
 
-import{
-    predictRaceTime,
-} from "@/lib/training/fitness";
+import{ predictRaceTime } from "@/lib/training/fitness";
 
 import type{
-    AutomaticEstimate,
-} from "@/lib/training/estimation";
+    PerformanceContext,
+} from "@/lib/training/automatic-history";
 
+import PerformanceEvidence from "./PerformanceEvidence";
 import styles from "./predictions.module.css";
 
 
@@ -25,31 +24,18 @@ interface RaceGoal{
 }
 
 interface PredictionsClientProps{
-    estimate:AutomaticEstimate;
+    performance:PerformanceContext;
     goal:RaceGoal|null;
 }
 
+
 const races=[
-    {
-        name:"5 km",
-        distanceM:5000,
-    },
-    {
-        name:"10 km",
-        distanceM:10000,
-    },
-    {
-        name:"Half marathon",
-        distanceM:21097.5,
-    },
-    {
-        name:"Marathon",
-        distanceM:42195,
-    },
+    {name:"5 km",distanceM:5000},
+    {name:"10 km",distanceM:10000},
+    {name:"Half marathon",distanceM:21097.5},
+    {name:"Marathon",distanceM:42195},
 ];
 
-
-// Formatting helpers
 
 function formatTime(seconds:number|null){
     if(
@@ -70,29 +56,43 @@ function formatTime(seconds:number|null){
         remainder
     ).padStart(2,"0");
 
-    if(hours>0){
-        return `${hours}:${String(minutes).padStart(2,"0")}:${formattedSeconds}`;
-    }
-
-    return `${minutes}:${formattedSeconds}`;
+    return hours>0
+        ?`${hours}:${String(minutes).padStart(2,"0")}:${formattedSeconds}`
+        :`${minutes}:${formattedSeconds}`;
 }
 
+
 function formatPace(seconds:number|null){
-    if(seconds===null||seconds<=0){
+    return seconds!==null &&
+        Number.isFinite(seconds) &&
+        seconds>0
+            ?`${formatTime(seconds)}/km`
+            :"—";
+}
+
+
+function formatDistance(value:number|null){
+    return value!==null && Number.isFinite(value)
+        ?`${(value/1000).toFixed(1)} km`
+        :"—";
+}
+
+
+function formatDate(value:string){
+    const date=new Date(value);
+
+    if(!Number.isFinite(date.getTime())){
         return "—";
     }
 
-    return `${formatTime(seconds)}/km`;
-}
-
-function formatDate(value:string){
     return new Intl.DateTimeFormat("en-GB",{
         day:"numeric",
         month:"short",
         year:"numeric",
         timeZone:"Africa/Johannesburg",
-    }).format(new Date(value));
+    }).format(date);
 }
+
 
 function matchesDistance(
     first:number,
@@ -100,6 +100,7 @@ function matchesDistance(
 ){
     return Math.abs(first-second)<=second*0.005;
 }
+
 
 function getInitialRace(goal:RaceGoal|null){
     if(!goal){
@@ -117,12 +118,19 @@ function getInitialRace(goal:RaceGoal|null){
 }
 
 
-// Predictions page
-
 export default function PredictionsClient({
-    estimate,
+    performance,
     goal,
 }:PredictionsClientProps){
+
+    const {
+        estimate,
+        recentRunCount,
+        runsWithDistance,
+        recentDistanceM,
+        longestRecentRunM,
+    }=performance;
+
     const [selectedRace,setSelectedRace]=useState(
         ()=>getInitialRace(goal)
     );
@@ -132,16 +140,19 @@ export default function PredictionsClient({
         estimate.observedVdot!==null;
 
     const predictions=races.map(race=>{
+
         const prediction=
-            hasEstimate&&estimate.observedVdot!==null
+            hasEstimate &&
+            estimate.observedVdot!==null
                 ?predictRaceTime(
                     race.distanceM,
                     estimate.observedVdot
                 )
                 :null;
 
-        return{
+        return {
             ...race,
+
             prediction,
 
             pace:prediction!==null
@@ -153,26 +164,37 @@ export default function PredictionsClient({
     const race=predictions[selectedRace];
 
     const matchingGoal=
-        goal!==null &&
-        matchesDistance(
+        goal && matchesDistance(
             goal.distance_m,
             race.distanceM
-        );
+        )
+            ?goal
+            :null;
 
-    const targetTime=matchingGoal
-        ?goal.target_time_seconds
-        :null;
+    const targetTime=
+        matchingGoal?.target_time_seconds??null;
 
     const targetPace=
-        targetTime!==null&&goal!==null
-            ?targetTime/(goal.distance_m/1000)
+        targetTime!==null &&
+        matchingGoal!==null &&
+        matchingGoal.distance_m>0
+            ?targetTime/(matchingGoal.distance_m/1000)
             :null;
 
     const timeDifference=
         race.prediction!==null &&
         targetTime!==null
-            ?race.prediction-targetTime
+            ?Math.round(race.prediction-targetTime)
             :null;
+
+    const differenceLabel=
+        timeDifference===null
+            ?"Difference to goal"
+            :timeDifference>0
+                ?"Slower than goal"
+                :timeDifference<0
+                    ?"Faster than goal"
+                    :"Difference to goal";
 
     return (
         <div className={styles.predictions}>
@@ -182,9 +204,7 @@ export default function PredictionsClient({
                 <h1>Chasing your next PB.</h1>
 
                 <p>
-                    Automatic performance analysis
-                    {" · "}
-                    Last 28 days
+                    Your performance · Last 28 days
                 </p>
 
             </header>
@@ -195,7 +215,7 @@ export default function PredictionsClient({
             <div
                 className={styles.raceSelector}
                 role="group"
-                aria-label="Race distance"
+                aria-label="Select race distance"
             >
                 {predictions.map((item,index)=>(
                     <button
@@ -215,94 +235,107 @@ export default function PredictionsClient({
             </div>
 
 
-            {/* Current performance estimate */}
+            {/* Main performance card */}
 
-            <div className={styles.predictionGrid}>
+            <section
+                className={styles.hero}
+                aria-label="Current race performance"
+            >
 
-                <section className={styles.mainPrediction}>
+                <div className={styles.heroHeader}>
 
-                    <div className={styles.predictionHeader}>
+                    <div>
 
-                        <span>
-                            {race.name} performance equivalent
-                        </span>
+                        <h2>{race.name}</h2>
 
-                        <AndraIcon
-                            name="race-pace"
-                            size={42}
-                        />
+                        {matchingGoal&&(
+                            <p className={styles.raceMeta}>
+
+                                {matchingGoal.race_name||
+                                    "Your race goal"}
+
+                                {matchingGoal.race_date&&(
+                                    <>
+                                        {" · "}
+                                        {formatDate(
+                                            matchingGoal.race_date
+                                        )}
+                                    </>
+                                )}
+
+                            </p>
+                        )}
 
                     </div>
 
-                    <div
-                        className={styles.predictedTime}
-                        aria-live="polite"
-                    >
+                    <AndraIcon
+                        name="race-pace"
+                        size={42}
+                    />
+
+                </div>
+
+                <div
+                    className={styles.heroResult}
+                    aria-live="polite"
+                    aria-atomic={true}
+                >
+
+                    <p className={styles.heroLabel}>
+                        Observed performance equivalent
+                    </p>
+
+                    <strong className={styles.heroTime}>
+
                         {formatTime(race.prediction)}
-                    </div>
 
-                    <p className={styles.predictedPace}>
+                    </strong>
 
-                        Equivalent pace: {formatPace(race.pace)}
+                    <p className={styles.heroPace}>
+
+                        {race.pace!==null
+                            ?`${formatPace(race.pace)} equivalent pace`
+                            :"More running evidence required"}
 
                     </p>
 
-                    <div className={styles.goalComparison}>
-
-                        <div>
-
-                            <span>Observed VDOT</span>
-
-                            <strong>
-                                {hasEstimate
-                                    ?estimate.observedVdot?.toFixed(1)
-                                    :"—"}
-                            </strong>
-
-                        </div>
-
-                        <div>
-
-                            <span>Contributing runs</span>
-
-                            <strong>
-                                {estimate.evidence.length}
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                    {matchingGoal&&targetTime!==null&&(
+                    {targetTime!==null&&(
                         <div className={styles.goalComparison}>
 
-                            <div>
+                            <div className={styles.goalMetric}>
 
-                                <span>Goal time</span>
+                                <span>Your target</span>
 
                                 <strong>
                                     {formatTime(targetTime)}
                                 </strong>
 
+                                {targetPace!==null&&(
+                                    <small>
+                                        {formatPace(targetPace)}
+                                    </small>
+                                )}
+
                             </div>
 
-                            <div>
+                            <div className={styles.goalMetric}>
 
-                                <span>
-                                    {timeDifference===null
-                                        ?"Goal difference"
-                                        :timeDifference>0
-                                            ?"Slower than goal"
-                                            :timeDifference<0
-                                                ?"Faster than goal"
-                                                :"Goal difference"}
-                                </span>
+                                <span>{differenceLabel}</span>
 
-                                <strong>
+                                <strong
+                                    className={
+                                        timeDifference!==null &&
+                                        timeDifference>0
+                                            ?styles.goalGap
+                                            :styles.goalValue
+                                    }
+                                >
                                     {formatTime(
                                         timeDifference===null
                                             ?null
-                                            :Math.abs(timeDifference)
+                                            :Math.abs(
+                                                timeDifference
+                                            )
                                     )}
                                 </strong>
 
@@ -311,208 +344,232 @@ export default function PredictionsClient({
                         </div>
                     )}
 
-                    <p className={styles.predictionStatus}>
-                        {hasEstimate
-                            ?"Calculated automatically from recent sustained running efforts."
-                            :"Insufficient recent performance evidence."}
+                </div>
+
+                <div className={styles.heroFooter}>
+
+                    <p>
+                        {race.prediction!==null
+                            ?`Based on ${estimate.evidence.length} independent recent running efforts.`
+                            :"Not enough recent evidence for an estimate yet."}
                     </p>
 
-                </section>
+                    {matchingGoal&&(
+                        <Link href="/settings">
+                            Edit goal →
+                        </Link>
+                    )}
+
+                </div>
+
+            </section>
 
 
-                {/* Saved race goal */}
+            {/* Goal for a different distance */}
 
-                <section className={styles.goal}>
+            {!matchingGoal&&(
+                <div className={styles.goalNotice}>
 
-                    <div className={styles.sectionHeader}>
+                    <div>
 
-                        <h2>Your target</h2>
+                        <strong>
+                            {goal
+                                ?goal.race_name||
+                                    "Your saved race goal"
+                                :"What are you working towards?"}
+                        </strong>
 
-                        <AndraIcon
-                            name="race-pace"
-                            size={30}
-                        />
+                        <p>
+                            {goal
+                                ?`${formatDistance(goal.distance_m)}${
+                                    goal.target_time_seconds!==null
+                                        ?` · ${formatTime(
+                                            goal.target_time_seconds
+                                        )} target`
+                                        :""
+                                }${
+                                    goal.race_date
+                                        ?` · ${formatDate(goal.race_date)}`
+                                        :""
+                                }`
+                                :"Set a race goal to compare your progress."}
+                        </p>
 
                     </div>
-
-                    {goal?(
-                        <>
-                            <p className={styles.description}>
-
-                                <strong>
-                                    {goal.race_name||"Primary race goal"}
-                                </strong>
-
-                                {" · "}
-
-                                {(goal.distance_m/1000).toFixed(2)} km
-
-                                {goal.race_date&&(
-                                    <>
-                                        {" · "}
-                                        {formatDate(goal.race_date)}
-                                    </>
-                                )}
-
-                            </p>
-
-                            <div className={styles.targetPace}>
-
-                                <span>Target finish time</span>
-
-                                <strong>
-                                    {formatTime(
-                                        goal.target_time_seconds
-                                    )}
-                                </strong>
-
-                            </div>
-
-                            {matchingGoal&&targetPace!==null&&(
-                                <div className={styles.targetPace}>
-
-                                    <span>Required race pace</span>
-
-                                    <strong>
-                                        {formatTime(targetPace)}
-                                        <small> /km</small>
-                                    </strong>
-
-                                </div>
-                            )}
-
-                            {!matchingGoal&&(
-                                <p className={styles.description}>
-
-                                    Your saved goal is for a
-                                    different race distance.
-
-                                </p>
-                            )}
-
-                        </>
-                    ):(
-                        <p className={styles.description}>
-
-                            Add a race goal in your athlete
-                            settings to compare it with your
-                            current performance.
-
-                        </p>
-                    )}
 
                     <Link
                         href="/settings"
-                        className={styles.raceButton}
+                        className={styles.textLink}
                     >
-                        {goal?"Edit race goal":"Set a race goal"}
+                        {goal?"Edit goal":"Set goal"} →
                     </Link>
 
-                </section>
+                </div>
+            )}
 
-            </div>
+
+            {/* Andre's interpretation */}
+
+            <section className={styles.analysis}>
+
+                <div className={styles.analysisHeader}>
+
+                    <AndraIcon
+                        name="andre"
+                        size={30}
+                    />
+
+                    <h2>Andre&apos;s perspective</h2>
+
+                </div>
+
+                <h3>
+                    {race.prediction!==null
+                        ?"Building towards your next PB."
+                        :"Every run counts."}
+                </h3>
+
+                {race.prediction!==null?(
+                    <>
+
+                        <p>
+                            Your recent runs suggest a{" "}
+                            <strong>
+                                {formatTime(race.prediction)}
+                            </strong>
+                            {" "}{race.name.toLowerCase()}
+                            {" "}performance equivalent.
+                        </p>
+
+                        {timeDifference!==null&&(
+                            <p>
+                                {timeDifference>0
+                                    ?`That is ${formatTime(timeDifference)} slower than your target.`
+                                    :timeDifference<0
+                                        ?`That is ${formatTime(Math.abs(timeDifference))} faster than your target.`
+                                        :"That matches your current target."}
+                                {" "}
+                                This reflects your recent
+                                training, not your future
+                                race-day potential.
+                            </p>
+                        )}
+
+                        {timeDifference===null&&(
+                            <p>
+                                This reflects observed
+                                training efforts rather than
+                                a confirmed maximum race effort.
+                            </p>
+                        )}
+
+                    </>
+                ):(
+                    <p>
+                        More independent sustained running
+                        efforts are needed before Andra can
+                        estimate your performance.
+                    </p>
+                )}
+
+                {longestRecentRunM!==null&&(
+                    <p>
+                        Your longest recent run was{" "}
+                        <strong>
+                            {formatDistance(longestRecentRunM)}
+                        </strong>.
+                        {" "}
+                        {longestRecentRunM<race.distanceM
+                            ?"Your recent distance history is shorter than your selected race distance."
+                            :"Your recent history includes a run covering your selected race distance."}
+                    </p>
+                )}
+
+            </section>
 
 
-            <div className={styles.historyGrid}>
+            {/* Recent training summary */}
 
-                {/* Automatic performance evidence */}
+            <section className={styles.trainingSummary}>
 
-                <section className={styles.history}>
+                <div className={styles.sectionHeader}>
 
-                    <div className={styles.sectionHeader}>
+                    <div>
 
-                        <h2>What your runs tell us.</h2>
+                        <h2>Recent training</h2>
 
-                        <AndraIcon
-                            name="progress"
-                            size={30}
-                        />
+                        <p>Last 28 days</p>
 
                     </div>
 
-                    <p className={styles.description}>
+                    <AndraIcon
+                        name="running"
+                        size={30}
+                    />
 
-                        Andra analyses recent running efforts
-                        automatically and selects evidence
-                        from independent activities.
+                </div>
 
-                    </p>
+                <div className={styles.metricsGrid}>
 
-                    <div className={styles.targetPace}>
-
-                        <span>Recent runs analysed</span>
+                    <div className={styles.metric}>
 
                         <strong>
-                            {estimate.activitiesAnalysed}
+                            {runsWithDistance>0
+                                ?formatDistance(recentDistanceM)
+                                :"—"}
                         </strong>
+
+                        <span>Total distance</span>
 
                     </div>
 
-                    <p className={styles.description}>
+                    <div className={styles.metric}>
 
-                        {estimate.qualifyingActivities}
-                        {" "}runs contained qualifying
-                        sustained performance evidence.
+                        <strong>{recentRunCount}</strong>
 
-                    </p>
+                        <span>Completed runs</span>
 
-                    {estimate.evidence.map(evidence=>(
-                        <Link
-                            key={evidence.activityId}
-                            href={`/activities/${evidence.activityId}`}
-                            className={styles.predictionRow}
-                        >
-                            <div>
+                    </div>
 
-                                <strong>
-                                    {evidence.activityName}
-                                </strong>
+                    <div className={styles.metric}>
 
-                                <span>
-                                    {formatDate(evidence.startedAt)}
-                                    {" · "}
-                                    {evidence.durationSeconds/60}
-                                    {" min effort"}
-                                </span>
+                        <strong>
+                            {formatDistance(longestRecentRunM)}
+                        </strong>
 
-                                <span>
-                                    {(evidence.distanceM/1000).toFixed(2)}
-                                    {" km · "}
-                                    {evidence.averageHeartRate!==null
-                                        ?`${Math.round(evidence.averageHeartRate)} bpm`
-                                        :"Heart rate unavailable"}
-                                </span>
+                        <span>Longest run</span>
 
-                            </div>
+                    </div>
 
-                            <strong className={styles.rowTime}>
+                </div>
 
-                                {formatPace(
-                                    evidence.paceSecondsPerKm
-                                )}
+                <Link
+                    href="/activities"
+                    className={styles.textLink}
+                >
+                    View your runs →
+                </Link>
 
-                            </strong>
-
-                        </Link>
-                    ))}
-
-                    {estimate.evidence.length===0&&(
-                        <p className={styles.description}>
-
-                            No qualifying performance efforts
-                            are currently available.
-
-                        </p>
-                    )}
-
-                </section>
+            </section>
 
 
-                {/* All race equivalents */}
+            {/* All race equivalents */}
 
-                <section className={styles.allPredictions}>
+            <section className={styles.allPredictions}>
 
-                    <h2>Your race equivalents</h2>
+                <div className={styles.sectionHeader}>
+
+                    <div>
+
+                        <h2>Race equivalents</h2>
+
+                        <p>Based on your current observed performance</p>
+
+                    </div>
+
+                </div>
+
+                <div className={styles.raceList}>
 
                     {predictions.map((item,index)=>(
                         <button
@@ -527,7 +584,7 @@ export default function PredictionsClient({
                             onClick={()=>setSelectedRace(index)}
                         >
 
-                            <div>
+                            <div className={styles.rowInfo}>
 
                                 <strong>{item.name}</strong>
 
@@ -544,103 +601,29 @@ export default function PredictionsClient({
                         </button>
                     ))}
 
-                </section>
-
-            </div>
-
-
-            {/* Andre's performance summary */}
-
-            <section className={styles.analysis}>
-
-                <div className={styles.analysisHeader}>
-
-                    <AndraIcon
-                        name="andre"
-                        size={32}
-                    />
-
-                    <h2>Andre&apos;s perspective</h2>
-
                 </div>
 
-                <h3>
-
-                    {hasEstimate
-                        ?"Building a picture of your fitness."
-                        :"Every run adds to the picture."}
-
-                </h3>
-
-                {hasEstimate?(
-                    <>
-
-                        <p>
-
-                            Your current observed performance
-                            estimate is based on sustained
-                            efforts from{" "}
-                            {estimate.evidence.length}
-                            {" "}independent recent runs.
-
-                            These results reflect what you have
-                            demonstrated during training rather
-                            than your confirmed maximum racing
-                            ability.
-
-                        </p>
-
-                        {timeDifference!==null&&targetTime!==null&&(
-                            <p>
-
-                                Your current performance
-                                equivalent is{" "}
-
-                                {timeDifference===0
-                                    ?"equal to your saved goal."
-                                    :`${formatTime(Math.abs(timeDifference))} ${
-                                        timeDifference>0
-                                            ?"slower"
-                                            :"faster"
-                                    } than your saved goal.`}
-
-                                {" "}This comparison does not
-                                account for future training
-                                adaptations.
-
-                            </p>
-                        )}
-
-                    </>
-                ):(
-                    <p>
-
-                        There is not yet enough recent sustained
-                        running evidence to calculate a reliable
-                        observed-performance estimate.
-
-                        Your results will update automatically
-                        as more qualifying activities become
-                        available.
-
-                    </p>
-                )}
-
-                <small>
-                    Automated performance analysis
-                </small>
+                <p className={styles.description}>
+                    Longer-distance equivalents do not establish
+                    endurance or race readiness.
+                </p>
 
             </section>
 
+
+            {/* Expandable technical analysis */}
+
+            <PerformanceEvidence
+                performance={performance}
+            />
+
+
             <p className={styles.disclaimer}>
-
-                Performance equivalents are theoretical race
-                times derived from observed training efforts.
-                They are not guaranteed race predictions.
-                Heart-rate-based effort adjustment, endurance,
-                course conditions and race readiness will be
-                incorporated in later versions.
-
+                Performance equivalents are theoretical estimates
+                derived from recent running efforts. They do not
+                yet account for race readiness, future training
+                adaptations, course conditions or heart-rate
+                calibration.
             </p>
 
         </div>

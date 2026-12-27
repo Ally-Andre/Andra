@@ -3,7 +3,7 @@ import{ redirect } from "next/navigation";
 import{ createClient } from "@/lib/supabase/server";
 
 import{
-    getAutomaticPerformance,
+    getAutomaticPerformanceContext,
 } from "@/lib/training/automatic-history";
 
 import PredictionsClient from "./PredictionsClient";
@@ -25,8 +25,8 @@ export default async function PredictionsPage(){
 
     const now=new Date();
 
-    const [estimate,goalResult]=await Promise.all([
-        getAutomaticPerformance(
+    const [performance,goalResult]=await Promise.all([
+        getAutomaticPerformanceContext(
             supabase,
             user.id,
             now
@@ -54,7 +54,7 @@ export default async function PredictionsPage(){
 
     return (
         <PredictionsClient
-            estimate={estimate}
+            performance={performance}
             goal={goalResult.data}
         />
     );
