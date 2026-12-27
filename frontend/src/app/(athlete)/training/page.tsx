@@ -1,538 +1,443 @@
-"use client";
-
-import{ useState } from "react";
+import Link from "next/link";
 import AndraIcon from "@/components/icons/AndraIcon";
+import{ getTrainingBaseline } from "@/lib/training/history";
+import type{ TrainingBaseline } from "@/lib/training/baseline";
 import styles from "./training.module.css";
 
-interface WorkoutStep{
-    name:string;
-    distance:string;
-    target:string;
+export const dynamic="force-dynamic";
+
+
+// Formatting utilities
+
+function formatDistance(metres:number){
+    return `${(metres/1000).toFixed(1)} km`;
 }
 
-interface IntervalResults{
-    fastest:number;
-    slowest:number;
-    actual:number[];
-}
 
-interface Workout{
-    day:string;
-    shortDay:string;
-    type:string;
-    distance:number;
-    target:string;
-    colour:string;
-    steps:WorkoutStep[];
-    results?:IntervalResults;
-}
+function formatPace(seconds:number|null){
+    if(seconds===null){
+        return "Not available";
+    }
 
-const workouts:Workout[]=[
-    {
-        day:"Monday",
-        shortDay:"Mon",
-        type:"Easy run",
-        distance:6,
-        target:"6:00–6:20/km",
-        colour:"var(--colour-periwinkle)",
-        steps:[
-            {
-                name:"Warm-up",
-                distance:"1 km",
-                target:"Easy effort",
-            },
-            {
-                name:"Easy running",
-                distance:"4 km",
-                target:"6:00–6:20/km",
-            },
-            {
-                name:"Cool-down",
-                distance:"1 km",
-                target:"Easy effort",
-            },
-        ],
-    },
-    {
-        day:"Tuesday",
-        shortDay:"Tue",
-        type:"Intervals",
-        distance:8,
-        target:"6 × 800 m",
-        colour:"var(--colour-lime)",
-        steps:[
-            {
-                name:"Warm-up",
-                distance:"1.2 km",
-                target:"Easy effort",
-            },
-            {
-                name:"Intervals",
-                distance:"6 × 800 m",
-                target:"4:25–4:35/km",
-            },
-            {
-                name:"Recovery jog",
-                distance:"5 × 200 m",
-                target:"Easy effort between intervals",
-            },
-            {
-                name:"Cool-down",
-                distance:"1 km",
-                target:"Easy effort",
-            },
-        ],
-        results:{
-            fastest:265,
-            slowest:275,
-            actual:[270,264,278,249,275,271],
-        },
-    },
-    {
-        day:"Wednesday",
-        shortDay:"Wed",
-        type:"Rest day",
-        distance:0,
-        target:"Recovery",
-        colour:"var(--colour-border)",
-        steps:[],
-    },
-    {
-        day:"Thursday",
-        shortDay:"Thu",
-        type:"Tempo run",
-        distance:8,
-        target:"5:00–5:15/km",
-        colour:"var(--colour-periwinkle)",
-        steps:[
-            {
-                name:"Warm-up",
-                distance:"2 km",
-                target:"Easy effort",
-            },
-            {
-                name:"Tempo running",
-                distance:"4 km",
-                target:"5:00–5:15/km",
-            },
-            {
-                name:"Cool-down",
-                distance:"2 km",
-                target:"Easy effort",
-            },
-        ],
-    },
-    {
-        day:"Friday",
-        shortDay:"Fri",
-        type:"Rest day",
-        distance:0,
-        target:"Recovery",
-        colour:"var(--colour-border)",
-        steps:[],
-    },
-    {
-        day:"Saturday",
-        shortDay:"Sat",
-        type:"Rest day",
-        distance:0,
-        target:"Recovery",
-        colour:"var(--colour-border)",
-        steps:[],
-    },
-    {
-        day:"Sunday",
-        shortDay:"Sun",
-        type:"Long run",
-        distance:12,
-        target:"5:50–6:20/km",
-        colour:"var(--colour-violet)",
-        steps:[
-            {
-                name:"Aerobic endurance",
-                distance:"12 km",
-                target:"5:50–6:20/km",
-            },
-        ],
-    },
-];
-
-function formatPace(seconds:number){
     const minutes=Math.floor(seconds/60);
+
     const remainder=seconds%60;
 
-    return `${minutes}:${String(remainder).padStart(2,"0")}`;
+    return `${minutes}:${String(remainder).padStart(2,"0")}/km`;
 }
 
-function getStatus(pace:number,fastest:number,slowest:number){
-    if(pace<fastest){
-        return "faster";
-    }
 
-    if(pace>slowest){
-        return "slower";
-    }
-
-    return "hit";
-}
-
-function PaceResults({results}:{results:IntervalResults}){
-    const {fastest,slowest,actual}=results;
-
-    const hit=actual.filter(
-        pace=>getStatus(pace,fastest,slowest)==="hit"
-    ).length;
-
-    const faster=actual.filter(
-        pace=>getStatus(pace,fastest,slowest)==="faster"
-    ).length;
-
-    const slower=actual.filter(
-        pace=>getStatus(pace,fastest,slowest)==="slower"
-    ).length;
-
-    const midpoint=(fastest+slowest)/2;
-
-    const extent=Math.ceil(
-        Math.max(
-            ...actual.map(pace=>Math.abs(pace-midpoint)),
-            slowest-midpoint
-        )/5
-    )*5+5;
-
-    const minimum=midpoint-extent;
-    const maximum=midpoint+extent;
-
-    function getPosition(pace:number){
-        return (pace-minimum)/(maximum-minimum)*100;
-    }
-
-    const zoneStart=getPosition(fastest);
-    const zoneWidth=getPosition(slowest)-zoneStart;
-
-    return (
-        <section className={styles.results}>
-
-            <h2>How did it go?</h2>
-            <p className={styles.subtitle}>
-                Example completed interval session
-            </p>
-
-            <div className={styles.resultSummary}>
-                <div>
-                    <strong className={styles.hit}>{hit}</strong>
-                    <span>On target</span>
-                </div>
-
-                <div>
-                    <strong className={styles.faster}>{faster}</strong>
-                    <span>Faster than target</span>
-                </div>
-
-                <div>
-                    <strong className={styles.slower}>{slower}</strong>
-                    <span>Slower than target</span>
-                </div>
-            </div>
-
-            <h3>Individual intervals</h3>
-
-            <div className={styles.graph}>
-
-                <div className={styles.graphDirection}>
-                    <span>Faster</span>
-                    <span>Slower</span>
-                </div>
-
-                {actual.map((pace,index)=>{
-                    const status=getStatus(
-                        pace,fastest,slowest
-                    );
-
-                    return (
-                        <div
-                            key={index}
-                            className={styles.graphRow}
-                        >
-                            <span className={styles.intervalNumber}>
-                                {index+1}
-                            </span>
-
-                            <div
-                                className={styles.graphTrack}
-                                aria-hidden="true"
-                            >
-                                <div
-                                    className={styles.targetZone}
-                                    style={{
-                                        left:`${zoneStart}%`,
-                                        width:`${zoneWidth}%`,
-                                    }}
-                                />
-
-                                <div
-                                    className={`${styles.paceDot} ${styles[status]}`}
-                                    style={{
-                                        left:`${getPosition(pace)}%`,
-                                    }}
-                                />
-                            </div>
-
-                            <strong className={styles.actualPace}>
-                                {formatPace(pace)}
-                            </strong>
-
-                            <span
-                                className={`${styles.status} ${styles[status]}`}
-                            >
-                                {status==="hit"
-                                    ?"Hit"
-                                    :status==="faster"
-                                    ?"Faster"
-                                    :"Slower"}
-                            </span>
-                        </div>
-                    );
-                })}
-
-            </div>
-
-            <p className={styles.graphLegend}>
-                Target zone: {formatPace(fastest)}–{formatPace(slowest)} min/km.
-                Green shading indicates your prescribed pace range.
-            </p>
-
-            <div className={styles.analysis}>
-
-                <div className={styles.analysisHeader}>
-                    <AndraIcon name="andre" size={24}/>
-                    <h3>Andre&apos;s analysis</h3>
-                </div>
-
-                <p>
-                    You hit {hit} of your {actual.length} interval
-                    pace targets. Two repetitions were faster
-                    than prescribed, particularly the fourth.
-                    I&apos;d assess your recovery and effort before
-                    increasing your next interval targets.
-                </p>
-
-                <small>Example coaching insight</small>
-
-            </div>
-
-        </section>
+function formatDate(date:string){
+    return new Intl.DateTimeFormat("en-ZA",{
+        day:"numeric",
+        month:"short",
+        timeZone:"UTC",
+    }).format(
+        new Date(`${date}T00:00:00Z`)
     );
 }
 
-export default function Training(){
-    const [selectedDay,setSelectedDay]=useState(6);
 
-    const workout=workouts[selectedDay];
+// Retrieve training baseline
 
-    const weeklyDistance=workouts.reduce(
-        (total,workout)=>total+workout.distance,0
-    );
+async function loadBaseline():Promise<TrainingBaseline|null>{
+    try{
+        return await getTrainingBaseline();
+    }
+    catch(error){
+        console.error(
+            "Unable to load training baseline:",
+            error
+        );
 
-    const weeklyRuns=workouts.filter(
-        workout=>workout.distance>0
-    ).length;
+        return null;
+    }
+}
+
+
+// Training page
+
+export default async function Training(){
+    const baseline=await loadBaseline();
+
+    if(!baseline){
+        return (
+            <div className={styles.training}>
+
+                <header className={styles.header}>
+
+                    <h1>Your training.</h1>
+
+                    <p>
+                        Unable to retrieve your running history.
+                        Please check that you are logged in.
+                    </p>
+
+                </header>
+
+                <Link href="/auth/login">
+                    Log in
+                </Link>
+
+            </div>
+        );
+    }
+
+    const historyLabel=
+        baseline.historyQuality==="established"
+            ?"Established history"
+            :baseline.historyQuality==="limited"
+                ?"Limited history"
+                :"No completed-week history";
+
 
     return (
         <div className={styles.training}>
 
             <header className={styles.header}>
+
                 <h1>Your training.</h1>
-                <p>Half marathon programme · Example data</p>
+
+                <p>
+                    Your running baseline ·
+                    Last four completed weeks
+                </p>
+
             </header>
+
+
+            {/* Training baseline overview */}
 
             <section className={styles.programme}>
 
                 <div>
-                    <p>Week 4 of 12</p>
-                    <h2>Building endurance</h2>
-                </div>
+                    <p>Current training baseline</p>
 
-                <div
-                    className={styles.progressTrack}
-                    role="progressbar"
-                    aria-label="Programme week"
-                    aria-valuemin={0}
-                    aria-valuemax={12}
-                    aria-valuenow={4}
-                >
-                    <div
-                        className={styles.progressFill}
-                        style={{width:`${4/12*100}%`}}
-                    />
+                    <h2>Find your starting point.</h2>
                 </div>
 
                 <div className={styles.weeklyStats}>
+
                     <div>
-                        <strong>{weeklyDistance} km</strong>
-                        <span>Planned distance</span>
+
+                        <strong>
+                            {formatDistance(
+                                baseline.averageWeeklyDistanceM
+                            )}
+                        </strong>
+
+                        <span>Average weekly distance</span>
+
                     </div>
 
                     <div>
-                        <strong>{weeklyRuns} runs</strong>
-                        <span>This week</span>
+
+                        <strong>
+                            {baseline.averageWeeklyRuns.toFixed(1)}
+                        </strong>
+
+                        <span>Average runs per week</span>
+
                     </div>
 
                     <div>
-                        <strong>{7-weeklyRuns}</strong>
-                        <span>Rest days</span>
+
+                        <strong>
+                            {baseline.averageWeeklyRunningDays.toFixed(1)}
+                        </strong>
+
+                        <span>Running days per week</span>
+
                     </div>
+
                 </div>
 
             </section>
 
-            <div className={styles.weekSelector}>
-
-                {workouts.map((workout,index)=>(
-                    <button
-                        key={workout.day}
-                        type="button"
-                        aria-pressed={selectedDay===index}
-                        aria-label={`${workout.day}: ${workout.type}`}
-                        className={`${styles.dayButton} ${
-                            selectedDay===index?styles.active:""
-                        }`}
-                        onClick={()=>setSelectedDay(index)}
-                    >
-                        <span>{workout.shortDay}</span>
-
-                        <span
-                            className={styles.dayIndicator}
-                            style={{
-                                background:selectedDay===index
-                                    ?"var(--colour-lime)"
-                                    :workout.colour,
-                            }}
-                        />
-
-                        <strong>
-                            {workout.distance>0
-                                ?`${workout.distance}k`
-                                :"—"}
-                        </strong>
-                    </button>
-                ))}
-
-            </div>
 
             <div className={styles.trainingGrid}>
 
+                {/* Completed training weeks */}
+
                 <section className={styles.schedule}>
 
-                    <h2>Your week</h2>
+                    <h2>Recent training history</h2>
 
-                    {workouts.map((workout,index)=>(
-                        <button
-                            key={workout.day}
-                            type="button"
-                            aria-pressed={selectedDay===index}
-                            onClick={()=>setSelectedDay(index)}
-                            className={`${styles.workoutRow} ${
-                                selectedDay===index
-                                    ?styles.selectedWorkout
-                                    :""
-                            }`}
+                    {baseline.weeks.map(week=>(
+
+                        <div
+                            key={week.startDate}
+                            className={styles.workoutRow}
                         >
+
                             <span className={styles.dayLabel}>
-                                {workout.shortDay}
+                                {formatDate(week.startDate)}
                             </span>
 
                             <AndraIcon
-                                name={workout.distance>0
-                                    ?"running"
-                                    :"recovery"}
+                                name="running"
                                 size={28}
                             />
 
                             <div className={styles.workoutInfo}>
-                                <strong>{workout.type}</strong>
-                                <span>{workout.target}</span>
+
+                                <strong>
+                                    {week.runCount} {
+                                        week.runCount===1
+                                            ?"run"
+                                            :"runs"
+                                    }
+                                </strong>
+
+                                <span>
+                                    {formatDate(week.startDate)}
+                                    {" – "}
+                                    {formatDate(week.endDate)}
+                                </span>
+
                             </div>
 
                             <strong className={styles.distance}>
-                                {workout.distance>0
-                                    ?`${workout.distance} km`
-                                    :"—"}
+                                {formatDistance(week.distanceM)}
                             </strong>
-                        </button>
+
+                        </div>
+
                     ))}
+
+                    <h2>This week</h2>
+
+                    <div className={styles.workoutRow}>
+
+                        <span className={styles.dayLabel}>
+                            Current
+                        </span>
+
+                        <AndraIcon
+                            name="calendar"
+                            size={28}
+                        />
+
+                        <div className={styles.workoutInfo}>
+
+                            <strong>
+                                {baseline.currentWeek.runCount}
+                                {" runs"}
+                            </strong>
+
+                            <span>Week in progress</span>
+
+                        </div>
+
+                        <strong className={styles.distance}>
+                            {formatDistance(
+                                baseline.currentWeek.distanceM
+                            )}
+                        </strong>
+
+                    </div>
 
                 </section>
 
+
                 <div className={styles.sessionColumn}>
+
+                    {/* Historical performance */}
 
                     <section className={styles.session}>
 
                         <div className={styles.sessionHeader}>
-                            <span>{workout.day}&apos;s session</span>
+
+                            <span>Running baseline</span>
 
                             <AndraIcon
-                                name={workout.distance>0
-                                    ?"running"
-                                    :"recovery"}
+                                name="progress"
                                 size={40}
                             />
+
                         </div>
 
-                        <h2>{workout.type}</h2>
+                        <h2>Your recent performance</h2>
 
-                        {workout.distance>0?(
-                            <>
-                                <div className={styles.sessionMetrics}>
-                                    <div>
-                                        <strong>{workout.distance} km</strong>
-                                        <span>Planned distance</span>
+                        <div className={styles.sessionMetrics}>
+
+                            <div>
+
+                                <strong>
+                                    {formatDistance(
+                                        baseline.longestRunM
+                                    )}
+                                </strong>
+
+                                <span>Longest run</span>
+
+                            </div>
+
+                            <div>
+
+                                <strong>
+                                    {formatPace(
+                                        baseline.averagePaceSecondsPerKm
+                                    )}
+                                </strong>
+
+                                <span>Historical average pace</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div className={styles.workoutSteps}>
+
+                            <h3>Training statistics</h3>
+
+                            <div className={styles.step}>
+
+                                <div className={styles.stepContent}>
+
+                                    <div className={styles.stepHeading}>
+
+                                        <strong>Total distance</strong>
+
+                                        <strong>
+                                            {formatDistance(
+                                                baseline.totalDistanceM
+                                            )}
+                                        </strong>
+
                                     </div>
 
-                                    <div>
-                                        <strong>{workout.target}</strong>
-                                        <span>Target</span>
+                                </div>
+
+                            </div>
+
+                            <div className={styles.step}>
+
+                                <div className={styles.stepContent}>
+
+                                    <div className={styles.stepHeading}>
+
+                                        <strong>Highest weekly distance</strong>
+
+                                        <strong>
+                                            {formatDistance(
+                                                baseline.highestWeeklyDistanceM
+                                            )}
+                                        </strong>
+
                                     </div>
-                                </div>
-
-                                <div className={styles.workoutSteps}>
-
-                                    <h3>Workout breakdown</h3>
-
-                                    {workout.steps.map((step,index)=>(
-                                        <div
-                                            key={index}
-                                            className={styles.step}
-                                        >
-                                            <span className={styles.stepNumber}>
-                                                {index+1}
-                                            </span>
-
-                                            <div className={styles.stepContent}>
-                                                <div className={styles.stepHeading}>
-                                                    <strong>{step.name}</strong>
-                                                    <strong>{step.distance}</strong>
-                                                </div>
-
-                                                <p>{step.target}</p>
-                                            </div>
-                                        </div>
-                                    ))}
 
                                 </div>
-                            </>
-                        ):(
-                            <p className={styles.restMessage}>
-                                No running scheduled today.
-                                Take some time to recover.
-                            </p>
-                        )}
+
+                            </div>
+
+                            <div className={styles.step}>
+
+                                <div className={styles.stepContent}>
+
+                                    <div className={styles.stepHeading}>
+
+                                        <strong>Completed-week runs</strong>
+
+                                        <strong>
+                                            {baseline.totalRuns}
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div className={styles.step}>
+
+                                <div className={styles.stepContent}>
+
+                                    <div className={styles.stepHeading}>
+
+                                        <strong>Active weeks</strong>
+
+                                        <strong>
+                                            {baseline.activeWeeks}/4
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div className={styles.step}>
+
+                                <div className={styles.stepContent}>
+
+                                    <div className={styles.stepHeading}>
+
+                                        <strong>Most recent recorded run</strong>
+
+                                        <strong>
+                                            {baseline.lastRunDate
+                                                ?formatDate(
+                                                    baseline.lastRunDate
+                                                )
+                                                :"Not recorded"}
+                                        </strong>
+
+                                    </div>
+
+                                    {baseline.daysSinceLastRun!==null&&(
+
+                                        <p>
+                                            {baseline.daysSinceLastRun===0
+                                                ?"Today"
+                                                :`${baseline.daysSinceLastRun} days ago`}
+                                        </p>
+
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                        </div>
 
                     </section>
 
-                    {workout.results && (
-                        <PaceResults results={workout.results}/>
-                    )}
+
+                    {/* Training engine status */}
+
+                    <section className={styles.analysis}>
+
+                        <div className={styles.analysisHeader}>
+
+                            <AndraIcon
+                                name="andre"
+                                size={24}
+                            />
+
+                            <h3>Training engine</h3>
+
+                        </div>
+
+                        <p>{historyLabel}</p>
+
+                        <p>
+                            {baseline.historyQuality==="established"
+                                ?"Your imported running history meets the initial data coverage threshold."
+                                :baseline.historyQuality==="limited"
+                                    ?"Your recent running history is limited. Additional activity data may improve future estimates."
+                                    :"No valid running activities were recorded in the previous four completed weeks."}
+                        </p>
+
+                        <small>
+                            Training plans and intensity targets
+                            have not been generated yet.
+                            Historical pace does not represent
+                            a prescribed training pace.
+                        </small>
+
+                    </section>
 
                 </div>
 
