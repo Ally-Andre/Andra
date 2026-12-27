@@ -19,6 +19,7 @@ import SaveDraftForm from "./SaveDraftForm";
 
 import styles from "./draft-preview.module.css";
 
+import PlanActions from "./PlanActions";
 
 interface DraftPreviewProps{
     baseline:TrainingBaseline;
@@ -391,7 +392,14 @@ export default async function DraftPreview({
 
                 </div>
             )}
+            {result.kind==="saved" &&
+                result.plan.status==="draft" && (
 
+                    <PlanActions
+                        planId={result.plan.id}
+                    />
+
+                )}
 
             {/* Andre's perspective */}
 

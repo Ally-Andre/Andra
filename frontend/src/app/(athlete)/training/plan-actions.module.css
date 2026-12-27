@@ -1,0 +1,128 @@
+.actions{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+
+    padding:24px;
+    margin:24px 0;
+
+    background:#ffffff;
+    color:#30254f;
+
+    border:1px solid rgba(48,37,79,0.12);
+    border-radius:20px;
+}
+
+.heading{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.heading h3{
+    margin:0;
+
+    font-size:1.15rem;
+    font-weight:700;
+}
+
+.heading p{
+    margin:0;
+
+    font-size:0.85rem;
+    line-height:1.6;
+    color:#655e70;
+}
+
+.form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.approveButton,
+.discardButton{
+    min-height:48px;
+
+    padding:12px 20px;
+
+    font-family:inherit;
+    font-size:0.85rem;
+    font-weight:600;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    transition:
+        background 160ms ease,
+        opacity 160ms ease;
+}
+
+.approveButton{
+    flex:1;
+
+    background:#c8f34b;
+    color:#30254f;
+
+    border:1px solid transparent;
+}
+
+.approveButton:hover{
+    background:#b6e13c;
+}
+
+.discardButton{
+    background:transparent;
+    color:#30254f;
+
+    border:1px solid rgba(48,37,79,0.25);
+}
+
+.discardButton:hover{
+    background:#f2eff6;
+}
+
+.approveButton:focus-visible,
+.discardButton:focus-visible{
+    outline:2px solid #30254f;
+    outline-offset:3px;
+}
+
+.approveButton:disabled,
+.discardButton:disabled{
+    opacity:0.55;
+    cursor:not-allowed;
+}
+
+.error,
+.success{
+    margin:0;
+
+    font-size:0.85rem;
+    line-height:1.6;
+}
+
+.error{
+    color:#a52c43;
+}
+
+.success{
+    color:#316637;
+}
+
+@media(max-width:600px){
+
+    .actions{
+        padding:20px;
+    }
+
+    .form{
+        flex-direction:column;
+    }
+
+    .approveButton,
+    .discardButton{
+        width:100%;
+    }
+}

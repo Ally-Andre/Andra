@@ -535,6 +535,24 @@ export type Database = {
         Args: { p_activity: Json; p_laps: Json; p_samples: Json }
         Returns: Json
       }
+      activate_training_plan: {
+        Args: {
+            p_plan_id: string
+        }
+        Returns: {
+            status: string
+            plan_id: string
+        }[]
+    }
+    archive_training_draft: {
+        Args: {
+            p_plan_id: string
+        }
+        Returns: {
+            status: string
+            plan_id: string
+        }[]
+    }
     }
     Enums: {
       [_ in never]: never
