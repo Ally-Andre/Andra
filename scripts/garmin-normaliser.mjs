@@ -1,3 +1,5 @@
+import{ extractGarminPerformance } from "./garmin-metadata.mjs";
+
 function numberOrNull(value){
     return typeof value==="number" && Number.isFinite(value)
         ?value
@@ -164,6 +166,11 @@ export function normaliseActivity(activity,messages){
         source_metadata:{
             fit_record_count:records.length,
             fit_lap_count:laps.length,
+
+            garmin_performance:extractGarminPerformance(
+                activity,
+                messages
+            ),
         },
     };
 

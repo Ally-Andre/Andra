@@ -3,6 +3,11 @@ import{ unzipSync } from "fflate";
 import{ createClient } from "@supabase/supabase-js";
 import{ normaliseActivity } from "./garmin-normaliser.mjs";
 
+import{
+    extractGarminPerformance,
+    mergeGarminPerformance,
+} from "./garmin-metadata.mjs";
+
 const garminBaseUrl="https://personal.connectapi.garmin.com";
 
 const garminApiKey=process.env.GARMIN_PERSONAL_API_KEY;
@@ -16,6 +21,10 @@ const email=process.env.ANDRA_LOGIN_EMAIL;
 const password=process.env.ANDRA_LOGIN_PASSWORD;
 
 const commit=process.argv.includes("--commit");
+
+const refreshMetadata=process.argv.includes(
+    "--refresh-metadata"
+);
 
 const limitArgument=process.argv.find(
     argument=>argument.startsWith("--limit=")
@@ -455,6 +464,106 @@ async function importActivity(supabase,normalised){
 }
 
 
+// Refresh existing activity metadata
+
+async function refreshActivityMetadata(
+    supabase,
+    userId,
+    activity,
+    token
+){
+    const activityId=String(activity.activityId);
+
+    if(!/^[1-9][0-9]*$/.test(activityId)){
+        throw new Error("Invalid activity ID.");
+    }
+
+    const {data:existing,error:readError}=await supabase
+        .from("activities")
+        .select("id,source_metadata")
+        .eq("user_id",userId)
+        .eq("source","garmin")
+        .eq("source_activity_id",activityId)
+        .maybeSingle();
+
+    if(readError){
+        throw new Error(
+            `Metadata lookup failed: ${readError.message}`
+        );
+    }
+
+    if(!existing){
+        throw new Error("Existing activity not found.");
+    }
+
+    const file=await downloadActivityFile(
+        activityId,
+        token
+    );
+
+    const messages=decodeFitFile(file);
+
+    const performance=extractGarminPerformance(
+        activity,
+        messages
+    );
+
+    console.log(
+        "Garmin VO2 max:",
+        performance.garmin_vo2_max??"Unavailable"
+    );
+
+    console.log(
+        "Zone durations:",
+        performance.garmin_hr_zone_seconds??"Unavailable"
+    );
+
+    console.log(
+        "FIT zone records:",
+        performance.fit_hr_zone_records?.length??0
+    );
+
+    if(Object.keys(performance).length===0){
+        console.log("No additional metadata available.");
+
+        return "skipped";
+    }
+
+    const metadata=mergeGarminPerformance(
+        existing.source_metadata,
+        performance
+    );
+
+    if(!commit){
+        console.log("Metadata prepared for update.");
+
+        return "prepared";
+    }
+
+    const {error:updateError}=await supabase
+        .from("activities")
+        .update({
+            source_metadata:metadata,
+        })
+        .eq("id",existing.id)
+        .eq("user_id",userId)
+        .eq("source","garmin")
+        .eq("source_activity_id",activityId)
+        .select("id")
+        .single();
+
+    if(updateError){
+        throw new Error(
+            `Metadata update failed: ${updateError.message}`
+        );
+    }
+
+    console.log("Activity metadata updated.");
+
+    return "updated";
+}
+
+
 // Process individual activity
 
 async function processActivity(supabase,activity,token){
@@ -547,7 +656,13 @@ async function main(){
     console.log("Andra Garmin synchronisation");
 
     console.log(
-        commit?"Mode: DATABASE IMPORT":"Mode: DRY RUN"
+        refreshMetadata
+            ?commit
+                ?"Mode: METADATA UPDATE"
+                :"Mode: METADATA DRY RUN"
+            :commit
+                ?"Mode: DATABASE IMPORT"
+                :"Mode: DRY RUN"
     );
 
     console.log(`Activity limit: ${activityLimit}\n`);
@@ -585,6 +700,8 @@ async function main(){
             samples_prepared:0,
             laps_imported:0,
             samples_imported:0,
+            metadata_prepared:0,
+            metadata_updated:0,
         };
 
         for(const [index,activity] of activities.entries()){
@@ -601,7 +718,17 @@ async function main(){
 
             // Skip existing activities before download
 
-            if(existing.has(activityId)){
+            if(refreshMetadata&&!existing.has(activityId)){
+                console.log(
+                    "Not yet imported. Skipping metadata refresh."
+                );
+
+                stats.skipped++;
+
+                continue;
+            }
+
+            if(existing.has(activityId)&&!refreshMetadata){
                 console.log(
                     "Already imported. Skipping FIT download."
                 );
@@ -615,6 +742,25 @@ async function main(){
             // Process new activity
 
             try{
+                if(refreshMetadata){
+                    const result=await refreshActivityMetadata(
+                        supabase,
+                        user.id,
+                        activity,
+                        token
+                    );
+
+                    if(result==="updated"){
+                        stats.metadata_updated++;
+                    }else if(result==="prepared"){
+                        stats.metadata_prepared++;
+                    }else{
+                        stats.skipped++;
+                    }
+
+                    continue;
+                }
+
                 const result=await processActivity(
                     supabase,
                     activity,
