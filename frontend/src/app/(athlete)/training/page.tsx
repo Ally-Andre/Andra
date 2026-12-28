@@ -1,9 +1,19 @@
 import Link from "next/link";
+
 import AndraIcon from "@/components/icons/AndraIcon";
+
 import{ getTrainingBaseline } from "@/lib/training/history";
-import type{ TrainingBaseline } from "@/lib/training/baseline";
+
+import type{
+    TrainingBaseline,
+} from "@/lib/training/baseline";
+
 import DraftPreview from "./DraftPreview";
+
 import styles from "./training.module.css";
+
+import historyStyles from "./history/history.module.css";
+
 
 export const dynamic="force-dynamic";
 
@@ -11,29 +21,44 @@ export const dynamic="force-dynamic";
 // Formatting utilities
 
 function formatDistance(metres:number){
+
     return `${(metres/1000).toFixed(1)} km`;
+
 }
 
 
 function formatPace(seconds:number|null){
-    if(seconds===null){
+
+    if(
+        seconds===null ||
+        !Number.isFinite(seconds) ||
+        seconds<=0
+    ){
+
         return "Not available";
+
     }
 
-    const minutes=Math.floor(seconds/60);
+    const total=Math.round(seconds);
 
-    const remainder=seconds%60;
+    const minutes=Math.floor(total/60);
+
+    const remainder=total%60;
 
     return `${minutes}:${String(remainder).padStart(2,"0")}/km`;
 }
 
 
 function formatDate(date:string){
-    return new Intl.DateTimeFormat("en-ZA",{
-        day:"numeric",
-        month:"short",
-        timeZone:"UTC",
-    }).format(
+
+    return new Intl.DateTimeFormat(
+        "en-ZA",
+        {
+            day:"numeric",
+            month:"short",
+            timeZone:"UTC",
+        }
+    ).format(
         new Date(`${date}T00:00:00Z`)
     );
 }
@@ -42,16 +67,20 @@ function formatDate(date:string){
 // Retrieve training baseline
 
 async function loadBaseline():Promise<TrainingBaseline|null>{
+
     try{
+
         return await getTrainingBaseline();
-    }
-    catch(error){
+
+    }catch(error){
+
         console.error(
             "Unable to load training baseline:",
             error
         );
 
         return null;
+
     }
 }
 
@@ -59,9 +88,11 @@ async function loadBaseline():Promise<TrainingBaseline|null>{
 // Training page
 
 export default async function Training(){
+
     const baseline=await loadBaseline();
 
     if(!baseline){
+
         return (
             <div className={styles.training}>
 
@@ -70,25 +101,36 @@ export default async function Training(){
                     <h1>Your training.</h1>
 
                     <p>
+
                         Unable to retrieve your running history.
                         Please check that you are logged in.
+
                     </p>
 
                 </header>
 
                 <Link href="/auth/login">
+
                     Log in
+
                 </Link>
 
             </div>
         );
+
     }
 
+
     const historyLabel=
+
         baseline.historyQuality==="established"
+
             ?"Established history"
+
             :baseline.historyQuality==="limited"
+
                 ?"Limited history"
+
                 :"No completed-week history";
 
 
@@ -100,13 +142,38 @@ export default async function Training(){
                 <h1>Your training.</h1>
 
                 <p>
+
                     Your schedule and recent running history
+
                 </p>
 
             </header>
 
 
-            <DraftPreview baseline={baseline} />
+            {/* Training history navigation */}
+
+            <div>
+
+                <Link
+
+                    href="/training/history"
+
+                    className={historyStyles.navigationLink}
+
+                >
+
+                    Previous training weeks →
+
+                </Link>
+
+            </div>
+
+
+            {/* Current or upcoming training plan */}
+
+            <DraftPreview
+                baseline={baseline}
+            />
 
 
             {/* Training baseline overview */}
@@ -114,19 +181,24 @@ export default async function Training(){
             <section className={styles.programme}>
 
                 <div>
+
                     <p>Current training baseline</p>
 
                     <h2>Find your starting point.</h2>
+
                 </div>
+
 
                 <div className={styles.weeklyStats}>
 
                     <div>
 
                         <strong>
+
                             {formatDistance(
                                 baseline.averageWeeklyDistanceM
                             )}
+
                         </strong>
 
                         <span>Average weekly distance</span>
@@ -136,7 +208,9 @@ export default async function Training(){
                     <div>
 
                         <strong>
+
                             {baseline.averageWeeklyRuns.toFixed(1)}
+
                         </strong>
 
                         <span>Average runs per week</span>
@@ -146,7 +220,9 @@ export default async function Training(){
                     <div>
 
                         <strong>
+
                             {baseline.averageWeeklyRunningDays.toFixed(1)}
+
                         </strong>
 
                         <span>Running days per week</span>
@@ -169,51 +245,82 @@ export default async function Training(){
                     {baseline.weeks.map(week=>(
 
                         <div
+
                             key={week.startDate}
+
                             className={styles.workoutRow}
+
                         >
 
                             <span className={styles.dayLabel}>
-                                {formatDate(week.startDate)}
+
+                                {formatDate(
+                                    week.startDate
+                                )}
+
                             </span>
+
 
                             <AndraIcon
                                 name="running"
                                 size={28}
                             />
 
+
                             <div className={styles.workoutInfo}>
 
                                 <strong>
-                                    {week.runCount} {
-                                        week.runCount===1
-                                            ?"run"
-                                            :"runs"
-                                    }
+
+                                    {week.runCount}
+
+                                    {" "}
+
+                                    {week.runCount===1
+
+                                        ?"run"
+
+                                        :"runs"}
+
                                 </strong>
 
                                 <span>
-                                    {formatDate(week.startDate)}
+
+                                    {formatDate(
+                                        week.startDate
+                                    )}
+
                                     {" – "}
-                                    {formatDate(week.endDate)}
+
+                                    {formatDate(
+                                        week.endDate
+                                    )}
+
                                 </span>
 
                             </div>
 
+
                             <strong className={styles.distance}>
-                                {formatDistance(week.distanceM)}
+
+                                {formatDistance(
+                                    week.distanceM
+                                )}
+
                             </strong>
 
                         </div>
 
                     ))}
 
+
                     <h2>This week</h2>
 
                     <div className={styles.workoutRow}>
 
                         <span className={styles.dayLabel}>
+
                             Current
+
                         </span>
 
                         <AndraIcon
@@ -224,8 +331,17 @@ export default async function Training(){
                         <div className={styles.workoutInfo}>
 
                             <strong>
+
                                 {baseline.currentWeek.runCount}
-                                {" runs"}
+
+                                {" "}
+
+                                {baseline.currentWeek.runCount===1
+
+                                    ?"run"
+
+                                    :"runs"}
+
                             </strong>
 
                             <span>Week in progress</span>
@@ -233,9 +349,11 @@ export default async function Training(){
                         </div>
 
                         <strong className={styles.distance}>
+
                             {formatDistance(
                                 baseline.currentWeek.distanceM
                             )}
+
                         </strong>
 
                     </div>
@@ -262,14 +380,17 @@ export default async function Training(){
 
                         <h2>Your recent performance</h2>
 
+
                         <div className={styles.sessionMetrics}>
 
                             <div>
 
                                 <strong>
+
                                     {formatDistance(
                                         baseline.longestRunM
                                     )}
+
                                 </strong>
 
                                 <span>Longest run</span>
@@ -279,9 +400,11 @@ export default async function Training(){
                             <div>
 
                                 <strong>
+
                                     {formatPace(
                                         baseline.averagePaceSecondsPerKm
                                     )}
+
                                 </strong>
 
                                 <span>Historical average pace</span>
@@ -304,9 +427,11 @@ export default async function Training(){
                                         <strong>Total distance</strong>
 
                                         <strong>
+
                                             {formatDistance(
                                                 baseline.totalDistanceM
                                             )}
+
                                         </strong>
 
                                     </div>
@@ -314,6 +439,7 @@ export default async function Training(){
                                 </div>
 
                             </div>
+
 
                             <div className={styles.step}>
 
@@ -324,9 +450,11 @@ export default async function Training(){
                                         <strong>Highest weekly distance</strong>
 
                                         <strong>
+
                                             {formatDistance(
                                                 baseline.highestWeeklyDistanceM
                                             )}
+
                                         </strong>
 
                                     </div>
@@ -334,6 +462,7 @@ export default async function Training(){
                                 </div>
 
                             </div>
+
 
                             <div className={styles.step}>
 
@@ -344,7 +473,9 @@ export default async function Training(){
                                         <strong>Completed-week runs</strong>
 
                                         <strong>
+
                                             {baseline.totalRuns}
+
                                         </strong>
 
                                     </div>
@@ -352,6 +483,7 @@ export default async function Training(){
                                 </div>
 
                             </div>
+
 
                             <div className={styles.step}>
 
@@ -362,7 +494,9 @@ export default async function Training(){
                                         <strong>Active weeks</strong>
 
                                         <strong>
+
                                             {baseline.activeWeeks}/4
+
                                         </strong>
 
                                     </div>
@@ -371,30 +505,44 @@ export default async function Training(){
 
                             </div>
 
+
                             <div className={styles.step}>
 
                                 <div className={styles.stepContent}>
 
                                     <div className={styles.stepHeading}>
 
-                                        <strong>Most recent recorded run</strong>
+                                        <strong>
+
+                                            Most recent recorded run
+
+                                        </strong>
 
                                         <strong>
+
                                             {baseline.lastRunDate
+
                                                 ?formatDate(
                                                     baseline.lastRunDate
                                                 )
+
                                                 :"Not recorded"}
+
                                         </strong>
 
                                     </div>
 
+
                                     {baseline.daysSinceLastRun!==null&&(
 
                                         <p>
+
                                             {baseline.daysSinceLastRun===0
+
                                                 ?"Today"
+
                                                 :`${baseline.daysSinceLastRun} days ago`}
+
                                         </p>
 
                                     )}
@@ -408,7 +556,7 @@ export default async function Training(){
                     </section>
 
 
-                    {/* Training engine status */}
+                    {/* Training history coverage */}
 
                     <section className={styles.analysis}>
 
@@ -426,16 +574,24 @@ export default async function Training(){
                         <p>{historyLabel}</p>
 
                         <p>
+
                             {baseline.historyQuality==="established"
+
                                 ?"Your imported running history meets the initial data coverage threshold."
+
                                 :baseline.historyQuality==="limited"
+
                                     ?"Your recent running history is limited. Additional activity data may improve future estimates."
+
                                     :"No valid running activities were recorded in the previous four completed weeks."}
+
                         </p>
 
                         <small>
+
                             Recent running history informs the starting
                             workload for newly generated training plans.
+
                         </small>
 
                     </section>

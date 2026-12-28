@@ -1,0 +1,234 @@
+.section{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+
+    margin:32px 0;
+
+    color:#30254f;
+}
+
+.header h2{
+    margin:0 0 8px;
+
+    font-size:1.4rem;
+}
+
+.header p{
+    margin:0;
+
+    color:#655e70;
+    font-size:0.85rem;
+    line-height:1.6;
+}
+
+.summary{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+
+    padding:24px;
+
+    background:#30254f;
+    border-radius:20px;
+}
+
+.summary div{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.summary strong{
+    color:#c8f34b;
+
+    font-size:1.8rem;
+    line-height:1;
+}
+
+.summary span{
+    color:#e0dbe9;
+
+    font-size:0.75rem;
+    line-height:1.5;
+}
+
+.workouts{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.workout{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+
+    padding:20px;
+
+    background:#ffffff;
+    border:1px solid rgba(48,37,79,0.12);
+    border-radius:16px;
+}
+
+.workoutHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.workoutHeader h3{
+    margin:6px 0 0;
+
+    font-size:1rem;
+}
+
+.date{
+    color:#655e70;
+    font-size:0.75rem;
+}
+
+.status{
+    padding:6px 10px;
+
+    background:#f0edf5;
+    color:#30254f;
+
+    font-size:0.7rem;
+    font-weight:600;
+
+    border-radius:6px;
+    text-align:center;
+}
+
+.metrics{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+
+    padding:16px 0;
+
+    border-top:1px solid #e9e6ed;
+    border-bottom:1px solid #e9e6ed;
+}
+
+.metrics div{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.metrics span{
+    color:#655e70;
+    font-size:0.75rem;
+}
+
+.metrics strong{
+    font-size:1.3rem;
+}
+
+.assessment{
+    margin:0;
+
+    color:#30254f;
+    font-size:0.85rem;
+    font-weight:600;
+}
+
+.activityLink{
+    color:#30254f;
+
+    font-size:0.8rem;
+    font-weight:600;
+
+    text-decoration:underline;
+    text-underline-offset:4px;
+}
+
+.candidates{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+
+    font-size:0.8rem;
+    line-height:1.6;
+}
+
+.candidates p{
+    margin:0;
+}
+
+.unplanned{
+    padding:20px;
+
+    background:#f0edf5;
+    border-radius:16px;
+}
+
+.unplanned h3{
+    margin:0 0 16px;
+
+    font-size:1rem;
+}
+
+.unplannedRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+
+    padding:12px 0;
+
+    color:inherit;
+
+    border-bottom:1px solid rgba(48,37,79,0.12);
+
+    text-decoration:none;
+    font-size:0.85rem;
+}
+
+.unplannedRow:last-child{
+    border-bottom:none;
+}
+
+.unplannedRow div{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.unplannedRow span{
+    color:#655e70;
+    font-size:0.75rem;
+}
+
+.note{
+    margin:0;
+
+    color:#655e70;
+
+    font-size:0.75rem;
+    line-height:1.6;
+}
+
+@media(max-width:600px){
+
+    .summary{
+        padding:18px;
+        gap:12px;
+    }
+
+    .summary strong{
+        font-size:1.5rem;
+    }
+
+    .workout{
+        padding:16px;
+    }
+
+    .workoutHeader{
+        align-items:flex-start;
+    }
+
+}

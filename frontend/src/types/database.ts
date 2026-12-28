@@ -7,8 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "17.2"
   }
@@ -458,6 +456,46 @@ export type Database = {
           },
         ]
       }
+      workout_activity_matches: {
+        Row: {
+          id: string
+          user_id: string
+          planned_workout_id: string
+          activity_id: string
+          matched_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          planned_workout_id: string
+          activity_id: string
+          matched_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          planned_workout_id?: string
+          activity_id?: string
+          matched_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_activity_matches_planned_workout_id_user_id_fkey"
+            columns: ["planned_workout_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "planned_workouts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "workout_activity_matches_activity_id_user_id_fkey"
+            columns: ["activity_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "activities"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       workout_steps: {
         Row: {
           distance_m: number | null
@@ -520,6 +558,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_workout_match: {
+        Args: {
+          p_workout_id: string
+          p_activity_id: string
+        }
+        Returns: {
+          status: string
+          match_id: string
+        }[]
+      }
+      undo_workout_match: {
+        Args: {
+          p_workout_id: string
+          p_activity_id: string
+        }
+        Returns: {
+          status: string
+          match_id: string | null
+        }[]
+      }
       save_training_draft: {
         Args: {
           p_start_date: string
@@ -532,27 +590,31 @@ export type Database = {
         }[]
       }
       import_garmin_activity: {
-        Args: { p_activity: Json; p_laps: Json; p_samples: Json }
+        Args: {
+          p_activity: Json
+          p_laps: Json
+          p_samples: Json
+        }
         Returns: Json
       }
       activate_training_plan: {
         Args: {
-            p_plan_id: string
+          p_plan_id: string
         }
         Returns: {
-            status: string
-            plan_id: string
+          status: string
+          plan_id: string
         }[]
-    }
-    archive_training_draft: {
+      }
+      archive_training_draft: {
         Args: {
-            p_plan_id: string
+          p_plan_id: string
         }
         Returns: {
-            status: string
-            plan_id: string
+          status: string
+          plan_id: string
         }[]
-    }
+      }
     }
     Enums: {
       [_ in never]: never
@@ -565,7 +627,9 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[
+  Extract<keyof Database, "public">
+]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -574,22 +638,28 @@ export type Tables<
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    ? keyof (
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"]
+      )
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"]
+    )[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (
+      DefaultSchema["Tables"] & DefaultSchema["Views"]
+    )
+    ? (
+        DefaultSchema["Tables"] & DefaultSchema["Views"]
+      )[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R

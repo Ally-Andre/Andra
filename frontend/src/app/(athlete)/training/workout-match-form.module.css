@@ -1,0 +1,81 @@
+.form{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+
+    width:100%;
+}
+
+.confirmButton,
+.undoButton{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    width:100%;
+    min-height:44px;
+
+    padding:12px 16px;
+
+    font-family:inherit;
+    font-size:0.8rem;
+    font-weight:600;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    transition:
+        background 160ms ease,
+        opacity 160ms ease;
+}
+
+.confirmButton{
+    color:#30254f;
+    background:#c8f34b;
+
+    border:1px solid transparent;
+}
+
+.confirmButton:hover{
+    background:#b6e13c;
+}
+
+.undoButton{
+    color:#30254f;
+    background:transparent;
+
+    border:1px solid rgba(48,37,79,0.22);
+}
+
+.undoButton:hover{
+    background:#f0edf5;
+}
+
+.confirmButton:focus-visible,
+.undoButton:focus-visible{
+    outline:2px solid #30254f;
+    outline-offset:3px;
+}
+
+.confirmButton:disabled,
+.undoButton:disabled{
+    opacity:0.55;
+    cursor:not-allowed;
+}
+
+.error,
+.success{
+    margin:0;
+
+    font-size:0.75rem;
+    line-height:1.6;
+}
+
+.error{
+    color:#a52c43;
+}
+
+.success{
+    color:#316637;
+}

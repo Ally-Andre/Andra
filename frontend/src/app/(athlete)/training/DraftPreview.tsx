@@ -21,6 +21,8 @@ import styles from "./draft-preview.module.css";
 
 import PlanActions from "./PlanActions";
 
+import WorkoutMatching from "./WorkoutMatching";
+
 interface DraftPreviewProps{
     baseline:TrainingBaseline;
 }
@@ -400,7 +402,14 @@ export default async function DraftPreview({
                     />
 
                 )}
+            {result.kind==="saved" &&
+                result.plan.status==="active" && (
 
+                    <WorkoutMatching
+                        plan={result.plan}
+                    />
+
+                )}
             {/* Andre's perspective */}
 
             <div className={styles.analysis}>
