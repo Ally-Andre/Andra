@@ -17,11 +17,12 @@ import type{
 
 import SaveDraftForm from "./SaveDraftForm";
 
-import styles from "./draft-preview.module.css";
-
 import PlanActions from "./PlanActions";
 
 import WorkoutMatching from "./WorkoutMatching";
+
+import styles from "./draft-preview.module.css";
+
 
 interface DraftPreviewProps{
     baseline:TrainingBaseline;
@@ -34,72 +35,105 @@ function formatDistance(metres:number){
 
 
 function formatDate(value:string){
+
     return new Intl.DateTimeFormat("en-ZA",{
+
         day:"numeric",
+
         month:"short",
+
         timeZone:"UTC",
+
     }).format(
         new Date(`${value}T00:00:00Z`)
     );
+
 }
 
 
 function formatDay(value:string){
+
     return new Intl.DateTimeFormat("en-ZA",{
+
         weekday:"short",
+
         timeZone:"UTC",
+
     }).format(
         new Date(`${value}T00:00:00Z`)
     );
+
 }
 
 
-// Prefer persisted plans over regenerated previews.
+// Preserve saved training schedules.
 
 async function loadPlan(
     baseline:TrainingBaseline
 ){
+
     try{
 
         const saved=await getSavedTrainingPlan(
             new Date(baseline.asOf)
         );
 
+
         if(saved){
+
             return{
+
                 kind:"saved" as const,
+
                 plan:saved,
+
             };
+
         }
+
 
         const result=await getTrainingDraft(
             baseline
         );
 
+
         if(result.status==="review_required"){
+
             return{
+
                 kind:"review" as const,
+
                 reason:result.reason,
+
             };
+
         }
 
+
         return{
+
             kind:"preview" as const,
+
             plan:result.plan,
+
         };
 
-    }
-    catch(error){
+    }catch(error){
 
         console.error(
             "Unable to retrieve training plan:",
             error
         );
 
+
         return{
+
             kind:"error" as const,
+
         };
+
     }
+
 }
 
 
@@ -110,10 +144,10 @@ export default async function DraftPreview({
     const result=await loadPlan(baseline);
 
 
-    // Handle retrieval errors.
-
     if(result.kind==="error"){
-        return (
+
+        return(
+
             <section className={styles.notice}>
 
                 <h2>Training plan unavailable</h2>
@@ -124,14 +158,16 @@ export default async function DraftPreview({
                 </p>
 
             </section>
+
         );
+
     }
 
 
-    // Handle insufficient evidence.
-
     if(result.kind==="review"){
-        return (
+
+        return(
+
             <section className={styles.notice}>
 
                 <div className={styles.noticeHeader}>
@@ -147,50 +183,82 @@ export default async function DraftPreview({
 
                 <p>{result.reason}</p>
 
-                <Link
-                    href="/settings"
-                    className={styles.textLink}
+                <nav
+                    aria-label="Training review navigation"
+                    style={{
+                        display:"flex",
+                        flexWrap:"wrap",
+                        gap:"16px",
+                    }}
                 >
-                    Review athlete settings →
-                </Link>
+
+                    <Link
+                        href="/settings"
+                        className={styles.textLink}
+                    >
+                        Review athlete settings →
+                    </Link>
+
+                    <Link
+                        href="/training/history"
+                        className={styles.textLink}
+                    >
+                        Review training history →
+                    </Link>
+
+                </nav>
 
             </section>
+
         );
+
     }
 
 
-    const {plan}=result;
+    const{plan}=result;
 
     const isPreview=result.kind==="preview";
 
     const isActive=plan.status==="active";
 
+
     const runningDays=plan.workouts.filter(
         workout=>workout.workout_type!=="rest"
     ).length;
+
 
     const restDays=plan.workouts.filter(
         workout=>workout.workout_type==="rest"
     ).length;
 
+
     const totalDistance=plan.workouts.reduce(
+
         (sum,workout)=>
+
             sum+(workout.planned_distance_m??0),
+
         0
+
     );
 
+
     const planLabel=
+
         isPreview
+
             ?"Proposed draft"
+
             :isActive
+
                 ?"Active plan"
+
                 :"Saved draft";
 
 
-    return (
-        <section className={styles.preview}>
+    return(
 
-            {/* Plan overview */}
+        <section className={styles.preview}>
 
             <div className={styles.hero}>
 
@@ -205,9 +273,13 @@ export default async function DraftPreview({
                         <h2>Your training week.</h2>
 
                         <p>
+
                             {formatDate(plan.start_date)}
+
                             {" – "}
+
                             {formatDate(plan.end_date)}
+
                         </p>
 
                     </div>
@@ -218,6 +290,7 @@ export default async function DraftPreview({
                     />
 
                 </div>
+
 
                 <div className={styles.primaryMetric}>
 
@@ -232,6 +305,7 @@ export default async function DraftPreview({
                     </span>
 
                 </div>
+
 
                 <div className={styles.metrics}>
 
@@ -253,20 +327,23 @@ export default async function DraftPreview({
 
                 </div>
 
+
                 <p className={styles.heroNote}>
 
                     {isPreview
-                        ?"Based on your recent running history. Review the proposed schedule before saving."
+
+                        ?"Based on your recorded running history. Review the proposed schedule before saving."
+
                         :isActive
+
                             ?"Your approved training schedule."
-                            :"Your schedule is saved and will not change automatically. Approval is still required."}
+
+                            :"Your schedule is saved. Approval is still required."}
 
                 </p>
 
             </div>
 
-
-            {/* Weekly schedule */}
 
             <div className={styles.schedule}>
 
@@ -280,14 +357,59 @@ export default async function DraftPreview({
 
                 </div>
 
+
+                <nav
+                    aria-label="Workout guidance"
+                    style={{
+                        display:"flex",
+                        flexWrap:"wrap",
+                        gap:"16px",
+                        marginBottom:"16px",
+                    }}
+                >
+
+                    <Link
+                        href="/training/guide"
+                        className={styles.textLink}
+                    >
+                        View workout guide →
+                    </Link>
+
+                </nav>
+
+
                 <div className={styles.workoutList}>
 
                     {plan.workouts.map(workout=>{
 
                         const isRest=
+
                             workout.workout_type==="rest";
 
-                        return (
+
+                        const instruction=
+
+                            isRest
+
+                                ?"No scheduled run"
+
+                                :workout.workout_type==="long"
+
+                                    ?"Comfortable endurance effort"
+
+                                    :workout.workout_type==="recovery"
+
+                                        ?"Relaxed effort"
+
+                                        :workout.workout_type==="easy"
+
+                                            ?"Comfortable effort"
+
+                                            :"Planned workout";
+
+
+                        return(
+
                             <div
                                 key={workout.scheduled_date}
                                 className={`${styles.workoutRow} ${
@@ -300,18 +422,23 @@ export default async function DraftPreview({
                                 <div className={styles.day}>
 
                                     <strong>
+
                                         {formatDay(
                                             workout.scheduled_date
                                         )}
+
                                     </strong>
 
                                     <span>
+
                                         {formatDate(
                                             workout.scheduled_date
                                         )}
+
                                     </span>
 
                                 </div>
+
 
                                 <div className={styles.workoutIcon}>
 
@@ -326,6 +453,7 @@ export default async function DraftPreview({
 
                                 </div>
 
+
                                 <div className={styles.workoutInfo}>
 
                                     <strong>
@@ -333,20 +461,20 @@ export default async function DraftPreview({
                                     </strong>
 
                                     <span>
-                                        {isRest
-                                            ?"No scheduled run"
-                                            :workout.workout_type==="easy"
-                                                ?"Comfortable effort"
-                                                :"Planned workout"}
+                                        {instruction}
                                     </span>
 
                                 </div>
 
+
                                 <strong className={styles.distance}>
 
                                     {isRest||
+
                                         workout.planned_distance_m===null
+
                                             ?"—"
+
                                             :formatDistance(
                                                 workout.planned_distance_m
                                             )}
@@ -354,15 +482,15 @@ export default async function DraftPreview({
                                 </strong>
 
                             </div>
+
                         );
+
                     })}
 
                 </div>
 
             </div>
 
-
-            {/* Save action or persisted plan status */}
 
             {result.kind==="preview"?(
                 <SaveDraftForm
@@ -379,38 +507,47 @@ export default async function DraftPreview({
                     <div>
 
                         <strong>
+
                             {isActive
                                 ?"Plan active"
                                 :"Your draft is saved"}
+
                         </strong>
 
                         <p>
+
                             {isActive
                                 ?"Your approved workouts are available."
                                 :"Your workouts are stored securely in Andra."}
+
                         </p>
 
                     </div>
 
                 </div>
+
             )}
-            {result.kind==="saved" &&
-                result.plan.status==="draft" && (
+
+
+            {result.kind==="saved"&&
+                result.plan.status==="draft"&&(
 
                     <PlanActions
                         planId={result.plan.id}
                     />
 
                 )}
-            {result.kind==="saved" &&
-                result.plan.status==="active" && (
+
+
+            {result.kind==="saved"&&
+                result.plan.status==="active"&&(
 
                     <WorkoutMatching
                         plan={result.plan}
                     />
 
                 )}
-            {/* Andre's perspective */}
+
 
             <div className={styles.analysis}>
 
@@ -425,51 +562,81 @@ export default async function DraftPreview({
 
                 </div>
 
-                <h3>Let&apos;s build consistency.</h3>
 
                 {result.kind==="preview"?(
+
                     <>
 
-                        <p>
-                            This draft uses your recorded
-                            running history and preferences
-                            to propose a starting workload.
-                        </p>
+                        <h3>Why this plan?</h3>
 
-                        <p>
-                            Review the schedule before
-                            committing to your training week.
-                        </p>
+                        {result.plan.reasoning
+                            .slice(0,2)
+                            .map(reason=>(
 
-                        <details className={styles.reasoning}>
+                                <p key={reason}>
+                                    {reason}
+                                </p>
 
-                            <summary>Why this plan?</summary>
+                            ))}
 
-                            <ul>
 
-                                {result.plan.reasoning.map(
-                                    reason=>(
-                                        <li key={reason}>
-                                            {reason}
-                                        </li>
-                                    )
-                                )}
+                        {result.plan.reasoning.length>2&&(
 
-                            </ul>
+                            <details className={styles.reasoning}>
 
-                        </details>
+                                <summary>
+                                    More about this decision
+                                </summary>
+
+                                <ul>
+
+                                    {result.plan.reasoning
+                                        .slice(2)
+                                        .map(reason=>(
+
+                                            <li key={reason}>
+                                                {reason}
+                                            </li>
+
+                                        ))}
+
+                                </ul>
+
+                            </details>
+
+                        )}
 
                     </>
+
                 ):(
-                    <p>
-                        Your training schedule is stored,
-                        so importing new runs will not
-                        silently change your planned workouts.
-                    </p>
+
+                    <>
+
+                        <h3>Your approved schedule</h3>
+
+                        <p>
+                            Importing new runs will not
+                            silently change your saved workouts.
+                            Your training history and weekly
+                            review will inform future plans.
+                        </p>
+
+                    </>
+
                 )}
+
+
+                <Link
+                    href="/andre"
+                    className={styles.textLink}
+                >
+                    Ask Andre about your training →
+                </Link>
 
             </div>
 
         </section>
+
     );
+
 }

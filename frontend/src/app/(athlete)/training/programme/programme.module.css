@@ -1,0 +1,375 @@
+.page{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 24px 100px;
+    color:var(--colour-violet,#30254f);
+}
+
+.back{
+    display:inline-flex;
+    margin-bottom:28px;
+    color:var(--colour-violet,#30254f);
+    font-size:0.9rem;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.back:hover{
+    text-decoration:underline;
+}
+
+.header{
+    margin-bottom:28px;
+}
+
+.header h1{
+    margin:0 0 12px;
+    font-family:var(--font-display);
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    line-height:1.25;
+}
+
+.header p{
+    margin:0;
+    color:#625e70;
+    line-height:1.7;
+}
+
+
+/* Race goal */
+
+.hero{
+    padding:28px;
+    margin-bottom:20px;
+    background:var(--colour-violet,#30254f);
+    color:#ffffff;
+    border-radius:20px;
+}
+
+.heroLabel{
+    color:var(--colour-lime,#c8f34b);
+    font-size:0.85rem;
+    font-weight:600;
+}
+
+.hero h2{
+    margin:12px 0 26px;
+    color:#ffffff;
+    font-family:var(--font-heading);
+    font-size:clamp(1.4rem,3vw,2rem);
+}
+
+.heroMetrics{
+    display:grid;
+    grid-template-columns:repeat(
+        auto-fit,
+        minmax(140px,1fr)
+    );
+    gap:24px;
+}
+
+.heroMetrics>div{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.heroMetrics strong{
+    color:var(--colour-lime,#c8f34b);
+    font-family:var(--font-heading);
+    font-size:clamp(1.2rem,3vw,1.8rem);
+    line-height:1.3;
+}
+
+.heroMetrics span{
+    color:#e5e0ed;
+    font-size:0.85rem;
+}
+
+
+/* Programme explanation */
+
+.notice{
+    padding:24px;
+    margin-bottom:28px;
+    background:#ffffff;
+    border:1px solid #e1dfe6;
+    border-radius:18px;
+}
+
+.notice h2{
+    margin:0 0 12px;
+    font-size:1.15rem;
+}
+
+.notice p{
+    margin:0 0 12px;
+    color:#575363;
+    font-size:0.95rem;
+    line-height:1.75;
+}
+
+.notice p:last-child{
+    margin-bottom:0;
+}
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+}
+
+.button,
+.secondaryButton{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 18px;
+    min-height:44px;
+    border-radius:12px;
+    font-size:0.9rem;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.button{
+    background:var(--colour-lime,#c8f34b);
+    color:#30254f;
+}
+
+.secondaryButton{
+    background:#efedf4;
+    color:#30254f;
+}
+
+
+/* Weekly schedule */
+
+.schedule{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.sectionHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:6px;
+}
+
+.sectionHeader h2{
+    margin:0;
+    font-size:1.25rem;
+}
+
+.sectionHeader>span{
+    color:#625e70;
+    font-size:0.85rem;
+}
+
+.week{
+    overflow:hidden;
+    background:#ffffff;
+    border:1px solid #e1dfe6;
+    border-radius:16px;
+}
+
+.weekSummary{
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:20px;
+    padding:20px;
+    cursor:pointer;
+    list-style:none;
+}
+
+.weekSummary::-webkit-details-marker{
+    display:none;
+}
+
+.weekSummary:hover{
+    background:#faf9fc;
+}
+
+.weekSummary:focus-visible{
+    outline:3px solid #7462ae;
+    outline-offset:-3px;
+}
+
+.weekHeading{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+}
+
+.weekHeading>strong{
+    font-size:1.05rem;
+}
+
+.weekHeading>span{
+    color:#625e70;
+    font-size:0.82rem;
+}
+
+.weekHeading .phase{
+    display:inline-block;
+    margin-top:3px;
+    padding:5px 9px;
+    background:#efedf4;
+    color:#30254f;
+    border-radius:7px;
+    font-weight:600;
+}
+
+.weekDistance{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:5px;
+}
+
+.weekDistance strong{
+    font-size:1.25rem;
+    white-space:nowrap;
+}
+
+.weekDistance>span{
+    color:#625e70;
+    font-size:0.8rem;
+}
+
+.weekDistance::after{
+    content:"⌄";
+    font-size:1.1rem;
+}
+
+.week[open] .weekDistance::after{
+    transform:rotate(180deg);
+}
+
+
+/* Individual days */
+
+.days{
+    padding:0 18px 18px;
+}
+
+.day{
+    display:grid;
+    grid-template-columns:minmax(90px,1fr)
+        minmax(120px,2fr) auto;
+    align-items:center;
+    gap:16px;
+    padding:16px 10px;
+    border-top:1px solid #eae8ee;
+}
+
+.dayDate,
+.workout{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.dayDate strong,
+.workout strong{
+    font-size:0.9rem;
+}
+
+.dayDate span,
+.workout span{
+    color:#625e70;
+    font-size:0.78rem;
+    line-height:1.5;
+}
+
+.dayDistance{
+    font-family:var(--font-heading);
+    font-size:0.95rem;
+    white-space:nowrap;
+}
+
+.restDay .workout strong{
+    color:#625e70;
+}
+
+.raceDay{
+    background:var(--colour-lime,#c8f34b);
+    color:#30254f;
+    border:0;
+    border-radius:12px;
+}
+
+.raceDay .dayDate span,
+.raceDay .workout span{
+    color:#30254f;
+}
+
+.disclaimer{
+    margin:24px 0 0;
+    font-size:0.85rem;
+    color:#625e70;
+    line-height:1.75;
+}
+
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    .page{
+        padding:24px 16px 100px;
+    }
+
+    .hero{
+        padding:22px 20px;
+    }
+
+    .heroMetrics{
+        grid-template-columns:1fr 1fr;
+        gap:20px 16px;
+    }
+
+    .notice{
+        padding:20px;
+    }
+
+    .weekSummary{
+        padding:16px;
+        gap:12px;
+    }
+
+    .weekDistance strong{
+        font-size:1.05rem;
+    }
+
+    .days{
+        padding:0 12px 12px;
+    }
+
+    .day{
+        grid-template-columns:minmax(70px,1fr)
+            minmax(90px,1.3fr) auto;
+        gap:8px;
+        padding:14px 6px;
+    }
+
+    .dayDate strong,
+    .workout strong{
+        font-size:0.8rem;
+    }
+
+    .dayDate span,
+    .workout span{
+        font-size:0.72rem;
+    }
+
+    .dayDistance{
+        font-size:0.85rem;
+    }
+}

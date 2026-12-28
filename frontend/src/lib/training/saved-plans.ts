@@ -1,36 +1,31 @@
 import{ createClient } from "@/lib/supabase/server";
-
 import type{
-    DraftTrainingPlan,
-} from "./generator";
+    StructuredTrainingPlan,
+} from "./structured-workouts";
 
-
-// Identify the exact draft reviewed by the athlete.
-
+// Identify the exact schedule reviewed by the athlete.
 export function draftSignature(
-    plan:DraftTrainingPlan
+    plan:StructuredTrainingPlan
 ){
     return JSON.stringify({
         startDate:plan.start_date,
         endDate:plan.end_date,
         raceGoalId:plan.race_goal_id,
-
-        workouts:plan.workouts.map(workout=>({
-            date:workout.scheduled_date,
-            type:workout.workout_type,
-            distance:workout.planned_distance_m,
-        })),
+        workouts:plan.workouts.map(
+            workout=>({
+                date:workout.scheduled_date,
+                type:workout.workout_type,
+                distance:workout.planned_distance_m,
+            })
+        ),
     });
 }
 
-
 // Retrieve the current or upcoming saved plan.
-
 export async function getSavedTrainingPlan(
     now:Date=new Date()
 ){
     const supabase=await createClient();
-
     const{
         data:{user},
         error:authError,
@@ -46,9 +41,7 @@ export async function getSavedTrainingPlan(
         now.getTime()+2*60*60*1000
     ).toISOString().slice(0,10);
 
-
     // Prefer active plans over saved drafts.
-
     const{
         data:plan,
         error:planError,
@@ -81,9 +74,7 @@ export async function getSavedTrainingPlan(
         return null;
     }
 
-
-    // Retrieve the workouts belonging to the plan.
-
+    // Retrieve the saved daily workouts.
     const{
         data:workouts,
         error:workoutError,
@@ -117,25 +108,21 @@ export async function getSavedTrainingPlan(
         );
     }
 
-    return{
+    return {
         ...plan,
         workouts,
     };
 }
 
-
 export type SavedTrainingPlan=NonNullable<
     Awaited<ReturnType<typeof getSavedTrainingPlan>>
 >;
 
-
-// Save using the transactional database function.
-
+// Save using the structured transactional function.
 export async function persistTrainingDraft(
-    plan:DraftTrainingPlan
+    plan:StructuredTrainingPlan
 ){
     const supabase=await createClient();
-
     const{
         data:{user},
         error:authError,
@@ -147,15 +134,16 @@ export async function persistTrainingDraft(
         );
     }
 
-    const {data,error}=await supabase.rpc(
-        "save_training_draft",
+    const{data,error}=await supabase.rpc(
+        "save_structured_training_draft",
         {
             p_start_date:plan.start_date,
-
             p_race_goal_id:plan.race_goal_id,
-
             p_distances:plan.workouts.map(
                 workout=>workout.planned_distance_m
+            ),
+            p_workout_types:plan.workouts.map(
+                workout=>workout.workout_type
             ),
         }
     );
@@ -175,7 +163,7 @@ export async function persistTrainingDraft(
     }
 
     if(
-        result.status!=="saved" &&
+        result.status!=="saved"&&
         result.status!=="existing_plan"
     ){
         throw new Error(

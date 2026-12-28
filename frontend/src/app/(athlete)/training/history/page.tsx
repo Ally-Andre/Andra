@@ -27,6 +27,8 @@ import WorkoutMatching from "../WorkoutMatching";
 
 import WeeklyReview from "../WeeklyReview";
 
+import FinaliseTrainingWeek from "./FinaliseTrainingWeek";
+
 import styles from "./history.module.css";
 
 
@@ -122,8 +124,8 @@ async function loadHistory(
 
 
         // Completed plans are read-only.
-        // Ended plans that remain active can still
-        // have their workout associations reviewed.
+        // Ended active plans remain eligible
+        // for workout review and finalisation.
 
         const selectedReview=
 
@@ -188,6 +190,7 @@ export default async function TrainingHistory({
     if(!data){
 
         return (
+
             <div className={styles.history}>
 
                 <Link
@@ -213,6 +216,7 @@ export default async function TrainingHistory({
                 </header>
 
             </div>
+
         );
 
     }
@@ -226,6 +230,7 @@ export default async function TrainingHistory({
 
 
     return (
+
         <div className={styles.history}>
 
             {/* Navigation */}
@@ -270,7 +275,11 @@ export default async function TrainingHistory({
                             size={40}
                         />
 
-                        <h3>No previous training weeks yet.</h3>
+                        <h3>
+
+                            No previous training weeks yet.
+
+                        </h3>
 
                         <p>
 
@@ -491,6 +500,8 @@ export default async function TrainingHistory({
                     </div>
 
 
+                    {/* Ended plans awaiting finalisation */}
+
                     {selectedPlan.status==="active"&&(
 
                         <>
@@ -507,13 +518,20 @@ export default async function TrainingHistory({
 
                                     This training period has ended.
                                     You can still confirm or correct
-                                    workout associations.
+                                    workout associations before
+                                    finalising the week.
 
                                 </p>
 
                             </div>
 
+
                             <WorkoutMatching
+                                plan={selectedPlan}
+                            />
+
+
+                            <FinaliseTrainingWeek
                                 plan={selectedPlan}
                             />
 
@@ -521,6 +539,8 @@ export default async function TrainingHistory({
 
                     )}
 
+
+                    {/* Completed historical plans */}
 
                     {selectedPlan.status==="completed"&&
                         selectedReview&&(
@@ -538,12 +558,15 @@ export default async function TrainingHistory({
                                     <p>
 
                                         This plan has been completed.
-                                        Its review is available
-                                        in read-only mode.
+                                        Workout associations are now
+                                        read-only. Recorded activity
+                                        statistics may still reflect
+                                        newly imported runs.
 
                                     </p>
 
                                 </div>
+
 
                                 <WeeklyReview
                                     review={selectedReview}
@@ -558,5 +581,6 @@ export default async function TrainingHistory({
             )}
 
         </div>
+
     );
 }
